@@ -63,6 +63,39 @@ THEMES: dict[str, list[str]] = {
         "#7030A0",  # 紫
         "#BFBFBF",  # 灰
     ],
+    # v4.4.0 顶刊同色系低饱和度主题（1A 规则：单色系明度阶梯 + 中性灰铅参考，严禁高反差混色）
+    "mono_slate": [
+        "#1F3B5C",  # 深石板蓝（核心主线）
+        "#3D6285",  # 中深灰蓝
+        "#678AA8",  # 柔灰蓝
+        "#96B1C7",  # 浅雾蓝
+        "#C4D4E2",  # 淡冰蓝
+        "#6E7781",  # 中性铅灰（基线参考）
+    ],
+    "mono_sage": [
+        "#1E4D45",  # 深青黛（核心主线）
+        "#3C7268",  # 中深鼠尾草
+        "#64968C",  # 柔青瓷
+        "#92B8B0",  # 浅雾绿
+        "#C1D8D3",  # 淡青雾
+        "#6C7674",  # 中性冷灰
+    ],
+    "mono_indigo": [
+        "#2C3A66",  # 深靛蓝（核心主线）
+        "#4E5E8A",  # 烟蓝紫
+        "#7785AC",  # 柔暮靛
+        "#A3AECB",  # 浅雾靛
+        "#CDD4E5",  # 淡霜靛
+        "#727684",  # 中性岩灰
+    ],
+    "mono_sand": [
+        "#5A4232",  # 深暖岩褐（核心主线）
+        "#7E624F",  # 柔赭灰
+        "#A38875",  # 暖沙褐
+        "#C4B0A2",  # 浅驼灰
+        "#DFD3CA",  # 淡米沙
+        "#7C7570",  # 中性暖灰
+    ],
     "morandi_journal": [
         "#4E6E8E",  # 雾霾蓝（本方/核心）
         "#C86D5B",  # 陶土砖红（基线/警示）
@@ -89,9 +122,35 @@ THEMES: dict[str, list[str]] = {
     ],
 }
 
+# 1A 规则：仅在发散零点或唯一失效/警戒阈值线处允许使用的克制低饱和单点缀色
+MONO_ACCENTS: dict[str, str] = {
+    "mono_slate": "#8F6E5D",
+    "mono_sage": "#8D775C",
+    "mono_indigo": "#8A6D7E",
+    "mono_sand": "#5B6E7A",
+}
+
+LINE_STYLES: tuple[str | tuple, ...] = ("-", "--", "-.", ":", (0, (5, 1.5, 1.5, 1.5)), (0, (3, 1.5)))
+MARKERS: tuple[str, ...] = ("o", "s", "^", "D", "v", "P")
+
 PALETTE: list[str] = list(THEMES["competition"])
 CURRENT_THEME: str = "competition"
 
+CMAP_MONO_SLATE_SEQ = LinearSegmentedColormap.from_list(
+    "mono_slate_seq", ["#F5F8FA", "#C4D4E2", "#678AA8", "#1F3B5C"], N=256
+)
+CMAP_MONO_SAGE_SEQ = LinearSegmentedColormap.from_list(
+    "mono_sage_seq", ["#F4F8F7", "#C1D8D3", "#64968C", "#1E4D45"], N=256
+)
+CMAP_MONO_INDIGO_SEQ = LinearSegmentedColormap.from_list(
+    "mono_indigo_seq", ["#F6F7FA", "#CDD4E5", "#7785AC", "#2C3A66"], N=256
+)
+CMAP_MONO_SAND_SEQ = LinearSegmentedColormap.from_list(
+    "mono_sand_seq", ["#FAF7F4", "#DFD3CA", "#A38875", "#5A4232"], N=256
+)
+CMAP_MONO_SLATE_DIV = LinearSegmentedColormap.from_list(
+    "mono_slate_div", ["#1F3B5C", "#8EAAC2", "#F7F8FA", "#C9B6AA", "#8F6E5D"], N=256
+)
 CMAP_MORANDI_SEQ = LinearSegmentedColormap.from_list(
     "morandi_seq", ["#F5F2EC", "#C5D5D8", "#7599AA", "#3B5875"], N=256
 )
@@ -103,10 +162,16 @@ CMAP_MORANDI_WARM = LinearSegmentedColormap.from_list(
 )
 
 MORANDI_CMAPS: dict[str, LinearSegmentedColormap] = {
+    "mono_slate_seq": CMAP_MONO_SLATE_SEQ,
+    "mono_sage_seq": CMAP_MONO_SAGE_SEQ,
+    "mono_indigo_seq": CMAP_MONO_INDIGO_SEQ,
+    "mono_sand_seq": CMAP_MONO_SAND_SEQ,
+    "mono_slate_div": CMAP_MONO_SLATE_DIV,
     "morandi_seq": CMAP_MORANDI_SEQ,
     "morandi_div": CMAP_MORANDI_DIV,
     "morandi_warm": CMAP_MORANDI_WARM,
 }
+JOURNAL_CMAPS = MORANDI_CMAPS
 
 for _cmap_name, _cmap_obj in MORANDI_CMAPS.items():
     try:
@@ -115,11 +180,28 @@ for _cmap_name, _cmap_obj in MORANDI_CMAPS.items():
         pass
 
 
-def get_cmap(name: str = "morandi_seq") -> LinearSegmentedColormap:
-    """获取内置莫兰迪色带（morandi_seq / morandi_div / morandi_warm）。"""
+def get_cmap(name: str = "mono_slate_seq") -> LinearSegmentedColormap:
+    """获取内置顶刊低饱和色带（mono_*_seq / mono_slate_div / morandi_*）。"""
     if name not in MORANDI_CMAPS:
-        raise KeyError(f"Unknown Morandi cmap {name!r}; expected one of {tuple(MORANDI_CMAPS)}")
+        raise KeyError(f"Unknown journal cmap {name!r}; expected one of {tuple(MORANDI_CMAPS)}")
     return MORANDI_CMAPS[name]
+
+
+def get_restrained_accent(theme: str | None = None) -> str:
+    """返回 1A 规则允许的唯一克制低饱和点缀色（仅用于发散零点或失效警戒线）。"""
+    key = (theme or CURRENT_THEME).strip().lower()
+    return MONO_ACCENTS.get(key, "#8F6E5D")
+
+
+def series_style_kwargs(idx: int = 0, theme: str | None = None, lw: float = 1.9) -> dict:
+    """返回同色系通道冗余曲线样式（明度阶梯 + 线型 + Marker），保证黑白与色盲均清晰可分。"""
+    pal = THEMES.get(theme or CURRENT_THEME, PALETTE)
+    return {
+        "color": pal[idx % len(pal)],
+        "linestyle": LINE_STYLES[idx % len(LINE_STYLES)],
+        "marker": MARKERS[idx % len(MARKERS)],
+        "linewidth": lw if idx == 0 else max(1.35, lw - 0.25),
+    }
 
 
 def darken_hex(hex_color: str, factor: float = 0.75) -> str:
@@ -204,7 +286,7 @@ def apply(theme: str | None = None, lang: str = "en") -> list[str]:
             file=sys.stderr,
         )
 
-    is_morandi = eff_theme.startswith("morandi")
+    is_morandi = eff_theme.startswith(("morandi", "mono_"))
     if lang.lower().startswith("zh"):
         font_list = ([cjk] if cjk else []) + (["Arial", "Helvetica"] if is_morandi else []) + ["DejaVu Sans"]
     else:
@@ -322,11 +404,14 @@ def self_test() -> int:
     finally:
         os.environ.pop("MATHFIG_THEME", None)
 
-    for th in ("morandi_cool", "morandi_pastel"):
+    for th in ("morandi_cool", "morandi_pastel", "mono_slate", "mono_sage", "mono_indigo", "mono_sand"):
         assert len(apply(th)) == 6
+    assert apply("mono_slate")[0] == "#1F3B5C" and matplotlib.rcParams["axes.spines.top"] is False
+    assert get_restrained_accent("mono_slate") == "#8F6E5D"
+    assert series_style_kwargs(1, "mono_slate")["linestyle"] == "--"
 
     # 3. Colormaps, darken_hex, add_line_halo, style_3d_axes & save_fig
-    for cm_name in ("morandi_seq", "morandi_div", "morandi_warm"):
+    for cm_name in ("mono_slate_seq", "mono_sage_seq", "mono_indigo_seq", "mono_sand_seq", "mono_slate_div", "morandi_seq", "morandi_div", "morandi_warm"):
         cm = get_cmap(cm_name)
         assert len(cm(0.5)) == 4
 
@@ -349,7 +434,7 @@ def self_test() -> int:
         assert os.path.isfile(out_p) and os.path.getsize(out_p) > 0
 
     apply("competition")
-    print("[SELF-TEST] PASS plot_style (4 themes, 3 Morandi cmaps, 6 micro-polish rcParams, 3D helper)")
+    print("[SELF-TEST] PASS plot_style (8 themes incl. 4 mono_*, 8 cmaps, 6 micro-polish rcParams, 3D helper)")
     return 0
 
 

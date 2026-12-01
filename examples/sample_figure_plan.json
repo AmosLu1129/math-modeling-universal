@@ -1,0 +1,177 @@
+{
+  "meta": {
+    "problem_title": "Balancing Nighttime Utility and Ecological Integrity (Sample S7b Figure Plan)",
+    "competition": "MCM/ICM",
+    "mode": "o_award",
+    "color_family": "mono_slate",
+    "accent_policy": "restrained_single_accent",
+    "outline_ref": "work/paper_outline.json"
+  },
+  "figures": [
+    {
+      "fig_id": "FIG-01",
+      "slot_id": "FIG-01",
+      "section_id": "SEC-1",
+      "section_title": "1. Introduction & Problem Analysis",
+      "kind": "schematic",
+      "route": "nano_banana_overlay",
+      "chart_type": "methodology-architecture-flowchart",
+      "title_caption": "End-to-end closed-loop workflow coupling radiative-decay risk modeling, multi-objective optimization, and municipal deployment",
+      "nano_banana_prompt": "Minimalist scientific journal architectural illustration on a pure solid white background (#FFFFFF), four clean isometric frosted glass modular stages connected horizontally from left to right: (1) satellite night-light city grid block, (2) optical light-cone scattering prism, (3) smooth 3D trade-off frontier surface pedestal, (4) municipal streetlight control hub. Monochromatic muted slate-blue palette (#1F3B5C, #678AA8, #C4D4E2) with soft studio ambient occlusion, generous clean white margin above and below each stage for vector callouts. STRICT NEGATIVE: zero text, no letters, no numbers, no labels, no legends, no watermarks, no neon colors.",
+      "base_asset_path": "work/figures/assets/base_fig01.png",
+      "overlay_labels": [
+        "Stage I: VIIRS & Land-Use Proxy Input (I_j, λ_j)",
+        "Stage II: Radiative-Decay Spectral Risk Field R(x)",
+        "Stage III: ε-Constraint Pareto Frontier (Z_eco, Z_cost, Z_safe)",
+        "Stage IV: Zero-Formula Municipal Action Lookup Table"
+      ],
+      "fallback_route": "若跳过 Nano Banana，直接用 render_html_figure.py 纯 HTML/SVG 四阶卡片 + 贝塞尔矢量箭头与公式渲染。",
+      "color_roles": {
+        "primary": "#1F3B5C",
+        "mid": "#678AA8",
+        "light": "#C4D4E2"
+      },
+      "aspect_width_mm": 165
+    },
+    {
+      "fig_id": "FIG-02",
+      "slot_id": "FIG-02",
+      "section_id": "SEC-2",
+      "section_title": "2. Model I: Radiative-Decay Spectral Risk Field",
+      "kind": "schematic",
+      "route": "nano_banana_overlay",
+      "chart_type": "physical-mechanism-diagram",
+      "title_caption": "Cross-boundary urban skyglow scattering and blue-spectrum circadian suppression mechanism",
+      "nano_banana_prompt": "Clean Nature-style scientific cross-section schematic on pure white background (#FFFFFF), showing left urban skyline streetlights emitting upward light dome scattering across atmosphere toward a right protected forest reserve with migratory birds and nocturnal wildlife silhouettes. Cohesive low-saturation slate-blue tonal gradient (#1F3B5C to #C4D4E2) with subtle neutral warm-grey terrain (#6E7781), flat-vector meets soft shaded academic diagram style, generous empty sky bands for equations and arrows. STRICT NEGATIVE: no text, no words, no numbers, no symbols, no arrows, no captions, no high-contrast rainbow colors.",
+      "base_asset_path": "work/figures/assets/base_fig02.png",
+      "overlay_labels": [
+        "Urban Core Emission I_j (High CCT Blue Fraction)",
+        "Atmospheric Scattering Decay (1 + d/d_0)^{-α}",
+        "Protected Reserve Spillover Boundary d_crit",
+        "Circadian Spectral Weighting w(λ)"
+      ],
+      "fallback_route": "若跳过 Nano Banana，使用 matplotlib + SVG 分层剖面矢量机理图并通过 svg_audit.py。",
+      "color_roles": {
+        "primary": "#1F3B5C",
+        "mid": "#678AA8",
+        "neutral": "#6E7781"
+      },
+      "aspect_width_mm": 160
+    },
+    {
+      "fig_id": "FIG-03",
+      "slot_id": "FIG-03",
+      "section_id": "SEC-2",
+      "section_title": "2. Model I: Radiative-Decay Spectral Risk Field",
+      "kind": "data_chart",
+      "route": "template_reuse",
+      "chart_type": "morandi-ridgeline",
+      "template_ref": "morandi-ridgeline",
+      "title_caption": "Posterior light-pollution risk density shifts sharply across the urban-suburban transition boundary",
+      "math_insight": "揭示四类区域风险分布并非单峰对称，而是在郊区—城市过渡带出现明显双峰跃变与长右尾。",
+      "highlight_markers": "每层山脊叠加中位数垂直细线、生态警戒阈值虚线（R_crit=0.55）及跃变幅度直接注释。",
+      "data_keys": [
+        "Q1.risk_index_urban",
+        "Q1.risk_index_protected"
+      ],
+      "color_roles": {
+        "Urban Core": "#1F3B5C (深石板蓝 · 高风险)",
+        "Suburban": "#3D6285 (中深灰蓝)",
+        "Rural": "#678AA8 (柔灰蓝)",
+        "Protected": "#96B1C7 (浅雾蓝)",
+        "Threshold Line": "#8F6E5D (克制暖灰虚线)"
+      },
+      "aspect_width_mm": 160
+    },
+    {
+      "fig_id": "FIG-04",
+      "slot_id": "FIG-04",
+      "section_id": "SEC-3",
+      "section_title": "3. Model II: Multi-Objective Intervention",
+      "kind": "data_chart",
+      "route": "template_reuse",
+      "chart_type": "morandi-3d-surface-proj",
+      "template_ref": "morandi-3d-surface-proj",
+      "title_caption": "Joint cost-spectrum response surface reveals a distinct Pareto knee beyond which marginal ecological gains flatten",
+      "math_insight": "呈现改造预算与色温下调比例对生态风险的非线性边际递减曲面，精确定位收益斜率骤降的膝点坐标。",
+      "highlight_markers": "底面投影等高线 + 膝点处白色光晕标记与垂直投影引线 + 边际弹性转折区间标注。",
+      "data_keys": [
+        "Q2.pareto_knee_cost",
+        "Q2.eco_reduction_pct"
+      ],
+      "color_roles": {
+        "Surface Ramp": "#E6EEF4 -> #678AA8 -> #1F3B5C (单色系连续色带)",
+        "Knee Highlight": "#8F6E5D (唯一克制点缀锚点)"
+      },
+      "aspect_width_mm": 160
+    },
+    {
+      "fig_id": "FIG-05",
+      "slot_id": "FIG-05",
+      "section_id": "SEC-3",
+      "section_title": "3. Model II: Multi-Objective Intervention",
+      "kind": "data_chart",
+      "route": "template_reuse",
+      "chart_type": "morandi-sankey-flow",
+      "template_ref": "morandi-sankey-flow",
+      "title_caption": "Spectral shielding captures over half of total ecological risk reduction while consuming less than a third of municipal budget",
+      "math_insight": "量化三项政策资金投入到四类区域生态减排量的结构性杠杆差异（屏蔽灯具 + 低色温改造贡献最高单位投入收益）。",
+      "highlight_markers": "按杠杆效率深浅编码流带透明度，高亮占比最大主干流并标注百分比。",
+      "data_keys": [
+        "Q2.eco_reduction_pct"
+      ],
+      "color_roles": {
+        "Shielding": "#1F3B5C",
+        "Warm Spectrum": "#3D6285",
+        "Curfew Dimming": "#678AA8",
+        "Flow Ribbons": "#96B1C7 (半透明同色带)"
+      },
+      "aspect_width_mm": 160
+    },
+    {
+      "fig_id": "FIG-06",
+      "slot_id": "FIG-06",
+      "section_id": "SEC-4",
+      "section_title": "4. Validation & Policy Deployment",
+      "kind": "data_chart",
+      "route": "template_reuse",
+      "chart_type": "morandi-dumbbell",
+      "template_ref": "morandi-dumbbell",
+      "title_caption": "Targeted spectral-spatial intervention outperforms uniform dimming across all four land-use zones",
+      "math_insight": "用配对哑铃对比一刀切基线与推荐膝点方案的风险降幅，直观证明结构性增益在生态敏感郊区最大。",
+      "highlight_markers": "空心灰蓝基线点 → 实心深石板蓝推荐点 + 连接矢量线段与右侧增益百分比徽章。",
+      "data_keys": [
+        "validation.baseline_gain_pct"
+      ],
+      "color_roles": {
+        "Uniform Baseline": "#96B1C7 (浅灰蓝空心点)",
+        "Proposed Knee": "#1F3B5C (深石板蓝实心点)",
+        "Connector": "#678AA8"
+      },
+      "aspect_width_mm": 150
+    },
+    {
+      "fig_id": "FIG-07",
+      "slot_id": "FIG-07",
+      "section_id": "SEC-4",
+      "section_title": "4. Validation & Policy Deployment",
+      "kind": "data_chart",
+      "route": "template_reuse",
+      "chart_type": "paired-raincloud",
+      "template_ref": "paired-raincloud",
+      "title_caption": "Policy ranking remains invariant across ±20% attenuation perturbations well outside the Monte Carlo noise floor",
+      "math_insight": "联合展示半小提琴分布、原始抽样抖动点与均值轨迹，清晰分离真实参数敏感效应与蒙特卡洛抽样噪声地板。",
+      "highlight_markers": "阴影带标示蒙特卡洛噪声地板（±1.4%），配对均值折线加白色外光晕与虚线区分场景。",
+      "data_keys": [
+        "validation.noise_floor_pct"
+      ],
+      "color_roles": {
+        "Nominal": "#1F3B5C",
+        "Perturbed Low": "#678AA8",
+        "Perturbed High": "#96B1C7",
+        "Noise Floor": "#6E7781 (中性浅灰阴影)"
+      },
+      "aspect_width_mm": 160
+    }
+  ]
+}

@@ -9,9 +9,14 @@ description: 撰写数学建模竞赛论文（国赛/MCM/ICM/华为杯等）：�
 
 ## 输入输出
 
-- 输入：`work/brief.md`、`work/final_models.md`、`work/validation_report.md`、`work/figures/`、`work/tables/`、`work/results.json`
-- 模板库：`_shared/templates/competition/`（14 套中文 + 3 套英文竞赛 × Typst/LaTeX 双版本）
-- 输出：`output/paper/main.tex`（或 `main.typ`）→ `output/paper/paper.pdf`
+- **S7a 大纲前置阶段（先于 `math-figures` 画图）**：
+  - 输入：`work/brief.md`、`work/final_models.md`、`work/validation_report.md`、`work/results.json`、`work/fact_sheet.md`、`work/empirical_cases.json`（若 S6b 已采纳）
+  - 输出：`work/paper_outline.json`、`work/paper_outline.md`、`work/outline_review.md`（独立红队子代理审查结论，含第 6 维现实案例相关性与非樱桃采摘审查）
+  - 出口门禁：`python _shared/scripts/check_outline.py --outline work/paper_outline.json --brief work/brief.md --results work/results.json --empirical work/empirical_cases.json --redteam work/outline_review.md --require-redteam` 退出码为 `0` 后，方可移交 `math-figures` 进入 S7b 图表规划。
+- **S8 正文写作阶段（等待 S7c 全部定稿图表完成后）**：
+  - 输入：`work/paper_outline.{json,md}`、`work/brief.md`、`work/final_models.md`、`work/validation_report.md`、`work/figures/`、`work/tables/`、`work/results.json`
+  - 模板库：`_shared/templates/competition/`（14 套中文 + 3 套英文竞赛 × Typst/LaTeX 双版本）
+  - 输出：`output/paper/main.tex`（或 `main.typ`）→ `output/paper/paper.pdf`
 
 ## 步骤 0：确认排版引擎与竞赛模板
 
@@ -32,7 +37,11 @@ description: 撰写数学建模竞赛论文（国赛/MCM/ICM/华为杯等）：�
    - ② **完整带编号核心公式**（对照 `final_models.md` 与 `results.json` 直接推导至可算形式，只保留服务核心决策的关键编号方程）；
    - ③ **标准化 `algorithm` 伪代码框**（仅核心搜索/反演算法配 1–2 个伪代码框，模板内置 `algorithm` / `algpseudocode`）；
    - ④ **基线对照与受众匹配交付**（必配同口径基线对比或消融结论；若有明确非技术委托方，备忘录/操作检查单须**零公式、纯可执行动作**）。
-4. **Summary Sheet“10 分钟评委速读”准则（最后写）**：严格收束在第 1 页并保留充足留白，按四段式推进：**① 一句话大白话界定问题 → ② 一句话讲透核心洞察（首段禁用带下标数学符号与生僻术语，让外行初筛评委 30 秒读懂）→ ③ 每问 1–2 个圆整核心数字（匹配输入精度的 2–3 位有效数字，严禁数字墙，优先 `\ResSmart{path}` / `\ResPctSmart{path}`）→ ④ 一句话可执行建议**。
+4. **标题瘦身与 Summary Sheet“10 分钟评委速读”准则（v4.6.0 升级，最后写）**：
+   - **标题红线**：英文标题严格控制在 **$\le 16\text{–}18$ 词（$\le 2$ 行）**，禁止 3–4 行堆砌术语的长标题；正式提交前必须替换模板控制号（如 `0000` / `2600001`）。
+   - **Summary Sheet 严格收束第 1 页并降低数字密度**：每小问只保留 **1–2 个常规工况核心圆整数字**（严禁每句塞 2–3 个多位小数或重复生造黑话）；若某项均值被极端边界情景拉高（如低温释放搁浅电量拉高全场景均值），**摘要必须主推常规/室温工况的稳健区间（如 25%–60%）**，极端场景增益仅作补充句说明。
+   - **零自我表扬**：严禁出现 `Navigation Map for Judges`、`10/10 PASS / 0 FAIL`、`honest residual`、`validates our physics`、`HV verified to 10^-12` 等工程自检口吻或自我夸赞框。
+   - 按四段式推进：**① 一句话大白话界定问题 → ② 一句话讲透核心物理/机理主线（首段禁用带下标数学符号与生僻术语）→ ③ 每问 1–2 个圆整核心数字（优先 `\ResSmart{path}` / `\ResPctSmart{path}`）→ ④ 一句话可执行建议**。
 5. **AI 使用披露**：国赛附录说明 / MCM Report on Use of AI，模板直接复用 `_shared/templates/ai_disclosure/`（内容取自真实迭代日志与人工纠错案例，严禁编造）。
 
 ## 篇幅预算（按 `run_manifest.yaml` 运行档位控制）

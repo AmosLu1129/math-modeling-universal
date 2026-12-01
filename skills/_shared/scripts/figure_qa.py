@@ -245,6 +245,93 @@ def generate_accessibility_previews(
     return results
 
 
+def check_color_harmony_images(
+    paths: list[str],
+    max_garish_fail: float = 0.08,
+    max_garish_warn: float = 0.03,
+) -> list[tuple[str, str, str]]:
+    """像素级同色系低饱和度配色和谐审计（v4.4.0 1A 规则：拦截刺眼高饱和与高反差多色相混色）。"""
+    try:
+        import numpy as np
+        from PIL import Image
+    except ImportError:
+        return [("<env>", "WARN", "未安装 Pillow/numpy，跳过像素级配色和谐检查")]
+
+    results: list[tuple[str, str, str]] = []
+    for p in expand_paths(paths):
+        if os.path.basename(p).startswith("_") or not os.path.isfile(p):
+            continue
+        if os.path.splitext(p)[1].lower() != ".png":
+            continue
+        with Image.open(p) as im:
+            rgb = np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
+
+        # 下采样大图像以保证毫秒级审计
+        h, w, _ = rgb.shape
+        step = max(1, int(max(h, w) // 400))
+        sub = rgb[::step, ::step, :].reshape(-1, 3)
+
+        cmax = sub.max(axis=1)
+        cmin = sub.min(axis=1)
+        delta = cmax - cmin
+        sat = np.where(cmax > 1e-6, delta / np.maximum(cmax, 1e-6), 0.0)
+        val = cmax
+
+        # 过滤背景白、近黑文字与中性灰
+        chroma_mask = (sat >= 0.16) & (val >= 0.15) & (val <= 0.94)
+        n_chroma = int(chroma_mask.sum())
+        if n_chroma < 20:
+            results.append((p, "PASS", "几乎纯黑白/中性灰阶图，满足低饱和度规范"))
+            continue
+
+        c_rgb = sub[chroma_mask]
+        c_sat = sat[chroma_mask]
+        c_val = val[chroma_mask]
+        c_max = cmax[chroma_mask]
+        c_del = delta[chroma_mask]
+
+        # 计算 HSV 色相（度）
+        r, g, b = c_rgb[:, 0], c_rgb[:, 1], c_rgb[:, 2]
+        hue = np.zeros_like(c_max)
+        m_r = (c_max == r) & (c_del > 1e-6)
+        m_g = (c_max == g) & (c_del > 1e-6) & (~m_r)
+        m_b = (c_del > 1e-6) & (~m_r) & (~m_g)
+        hue[m_r] = (60.0 * (((g[m_r] - b[m_r]) / c_del[m_r]) % 6.0))
+        hue[m_g] = (60.0 * (((b[m_g] - r[m_g]) / c_del[m_g]) + 2.0))
+        hue[m_b] = (60.0 * (((r[m_b] - g[m_b]) / c_del[m_b]) + 4.0))
+
+        garish_ratio = float(((c_sat > 0.70) & (c_val > 0.48)).mean())
+
+        # 12 个 30° 色相桶，保留占比 >= 5% 的显著色相并合并相邻桶
+        bins = np.floor(hue / 30.0).astype(int) % 12
+        counts = np.bincount(bins, minlength=12) / float(n_chroma)
+        active = sorted([i for i, frac in enumerate(counts) if frac >= 0.05])
+        clusters: list[list[int]] = []
+        for b_idx in active:
+            if not clusters or b_idx - clusters[-1][-1] > 1:
+                clusters.append([b_idx])
+            else:
+                clusters[-1].append(b_idx)
+        # 环形首尾合并（桶 0 与桶 11 相邻）
+        if len(clusters) >= 2 and clusters[0][0] == 0 and clusters[-1][-1] == 11:
+            clusters[0] = clusters[-1] + clusters[0]
+            clusters.pop()
+
+        n_clusters = len(clusters)
+        if garish_ratio > max_garish_fail:
+            results.append((p, "FAIL", f"高饱和刺眼像素占比 {garish_ratio:.1%} > {max_garish_fail:.0%}（显著色相簇={n_clusters}），请切回 mono_slate 等低饱和同色系"))
+        elif n_clusters >= 3:
+            results.append((p, "FAIL", f"检测到 {n_clusters} 个分离色相簇（高反差混色，违反 1A 同色系最多 1 点缀规则；高饱和占比 {garish_ratio:.1%}）"))
+        elif garish_ratio > max_garish_warn:
+            results.append((p, "WARN", f"局部高饱和像素占比 {garish_ratio:.1%}（色相簇={n_clusters}），建议进一步压低饱和度"))
+        else:
+            results.append((p, "PASS", f"同色系低饱和度达标（色相簇={n_clusters}，高饱和占比={garish_ratio:.1%}）"))
+
+    if not results:
+        results.append(("<input>", "WARN", "未发现需要审计的非下划线 .png 文件"))
+    return results
+
+
 def report(issues: list[tuple[str, str]]) -> bool:
     """打印自检结果，全部无 FAIL 返回 True。"""
     if not issues:
@@ -329,21 +416,41 @@ def self_test() -> int:
         r_dir2 = {os.path.basename(p): lvl for p, lvl, _ in check_files([tdir], min_dpi=300)}
         assert "_fig_ok_grayscale.png" not in r_dir2 and "_fig_ok_deuteranopia.png" not in r_dir2, r_dir2
 
-    print("[SELF-TEST] PASS 6/6")
+        # 7. v4.4.0 Pixel-level color harmony audit: mono_slate passes, high-contrast red+green+purple fails
+        mono_png = os.path.join(tdir, "fig_mono.png")
+        clash_png = os.path.join(tdir, "fig_clash.png")
+        m_img = np.full((60, 60, 3), 255, dtype=np.uint8)
+        m_img[10:25, 10:50] = (31, 59, 92)    # #1F3B5C
+        m_img[28:40, 10:50] = (103, 138, 168) # #678AA8
+        m_img[42:52, 10:50] = (143, 110, 93)  # #8F6E5D restrained accent
+        Image.fromarray(m_img, mode="RGB").save(mono_png, dpi=(300, 300))
+
+        c_img = np.full((60, 60, 3), 255, dtype=np.uint8)
+        c_img[5:20, 5:55] = (230, 20, 20)     # bright red
+        c_img[22:38, 5:55] = (20, 210, 40)    # bright green
+        c_img[40:55, 5:55] = (140, 30, 220)   # bright purple
+        Image.fromarray(c_img, mode="RGB").save(clash_png, dpi=(300, 300))
+
+        h_res = {os.path.basename(p): lvl for p, lvl, _ in check_color_harmony_images([mono_png, clash_png])}
+        assert h_res == {"fig_mono.png": "PASS", "fig_clash.png": "FAIL"}, h_res
+
+    print("[SELF-TEST] PASS 7/7")
     return 0
 
 
 def main() -> int:
     if "--self-test" in sys.argv:
         return self_test()
-    ap = argparse.ArgumentParser(description="图表文件合规检查与无障碍预览生成")
-    ap.add_argument("cmd", choices=["check", "access"], help="check：检查已导出图文件；access：生成灰度/色盲自检图")
+    ap = argparse.ArgumentParser(description="图表文件合规检查、同色系低饱和审计与无障碍预览生成")
+    ap.add_argument("cmd", choices=["check", "access", "harmony"], help="check：文件/DPI；access：灰度/色盲预览；harmony：同色系低饱和像素审计")
     ap.add_argument("paths", nargs="+", help="图文件路径或目录（内置展开通配符）")
     ap.add_argument("--min-dpi", type=int, default=300, help="位图最低 DPI（默认 300）")
     ap.add_argument("--out-dir", default="", help="access 模式可选：输出预览图目录（默认同目录）")
     args = ap.parse_args()
     if args.cmd == "access":
         results = generate_accessibility_previews(args.paths, out_dir=args.out_dir or None)
+    elif args.cmd == "harmony":
+        results = check_color_harmony_images(args.paths)
     else:
         results = check_files(args.paths, min_dpi=args.min_dpi)
     failed = False

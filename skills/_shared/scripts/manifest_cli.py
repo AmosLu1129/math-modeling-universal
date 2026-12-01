@@ -43,6 +43,8 @@ STAGE_ORDER: tuple[str, ...] = (
     "S4_model_design",
     "S5_solver",
     "S6_validation",
+    "S6b_empirical_grounding",
+    "S7a_paper_outline",
     "S7_figures",
     "S8_paper_writing",
     "S9_humanize",
@@ -72,8 +74,8 @@ STAGE_SPECS: dict[str, dict[str, Any]] = {
     },
     "S4_model_design": {
         "deps": ("S1_problem_analysis", "S2_data_prep", "S3_literature_review"),
-        "outputs": ["work/model_doc.md", "work/graph_abstraction.md"],
-        "cmd": "python ../_shared/scripts/check_formulation.py --work work/ --phase p1",
+        "outputs": ["work/model_routes.json", "work/model_overview.html", "work/model_doc.md", "work/graph_abstraction.md"],
+        "cmd": "python ../_shared/scripts/build_model_overview.py --input work/model_routes.json --out work/model_overview.html && python ../_shared/scripts/check_formulation.py --work work/ --phase p1",
     },
     "S5_solver": {
         "deps": ("S4_model_design",),
@@ -85,13 +87,23 @@ STAGE_SPECS: dict[str, dict[str, Any]] = {
         "outputs": ["work/validation_report.md", "work/final_models.md", "work/fact_sheet.md"],
         "cmd": "重跑模型验证后生成 fact_sheet.md 并执行 check_formulation.py --work work/ --phase all",
     },
-    "S7_figures": {
+    "S6b_empirical_grounding": {
         "deps": ("S6_validation",),
-        "outputs": ["work/figures/", "work/tables/", "work/figures/qa_ledger.md"],
-        "cmd": "重跑绘图脚本并执行 figure_qa.py / layout_qa.py / contact_sheet.py",
+        "outputs": ["work/empirical_cases.json", "work/empirical_cases.md", "work/empirical_cases.html", "work/empirical_benchmarks.json"],
+        "cmd": "先经 S6b_empirical_cases_approval 审定 work/empirical_cases.html，再导出 work/empirical_benchmarks.json 并同步 references.csv",
+    },
+    "S7a_paper_outline": {
+        "deps": ("S6_validation", "S6b_empirical_grounding"),
+        "outputs": ["work/paper_outline.json", "work/paper_outline.md", "work/outline_review.md"],
+        "cmd": "更新论文大纲、跑独立红队审查并执行 check_outline.py --outline work/paper_outline.json --require-redteam",
+    },
+    "S7_figures": {
+        "deps": ("S6_validation", "S7a_paper_outline"),
+        "outputs": ["work/figure_plan.json", "work/figure_plan.html", "work/figures/", "work/tables/", "work/figures/qa_ledger.md"],
+        "cmd": "先经 S7b_figure_plan_approval 审定 work/figure_plan.html，再出图并跑 validate_figure_src / layout_qa / figure_qa harmony / contact_sheet",
     },
     "S8_paper_writing": {
-        "deps": ("S6_validation", "S7_figures"),
+        "deps": ("S6_validation", "S7a_paper_outline", "S7_figures"),
         "outputs": ["output/paper/results_macros.tex", "output/paper/results_data.typ", "output/paper/main.tex", "output/paper/paper.pdf"],
         "cmd": "python ../_shared/scripts/export_paper_macros.py --results work/results.json ... 并重编译论文",
     },
@@ -543,9 +555,9 @@ def _infer_producer(rel_path: str) -> str:
 
 def _infer_kind(rel_path: str, producer: str) -> str:
     n = norm_rel(rel_path)
-    if n.startswith("input/") or n in ("work/model_doc.md", "work/results.json", "work/code/"):
+    if n.startswith("input/") or n in ("work/model_routes.json", "work/model_doc.md", "work/results.json", "work/code/", "work/empirical_cases.json", "work/paper_outline.json", "work/figure_plan.json"):
         return "source"
-    if any(tok in n for tok in ("integrity_report", "constraint_check", "validation_report", "review_report", "qa_ledger")):
+    if any(tok in n for tok in ("integrity_report", "constraint_check", "validation_report", "outline_review", "review_report", "qa_ledger")):
         return "audit"
     if producer in ("S1_problem_analysis", "S4_model_design") and n.endswith(("problem_integrity_report.md",)):
         return "audit"
@@ -747,7 +759,7 @@ def cmd_init(args: argparse.Namespace) -> int:
     if str(proj_blk.get("mode", "")).lower() == "o_award":
         fs_dec = decisions.get("figure_style")
         if not isinstance(fs_dec, dict) or fs_dec.get("status") != "confirmed":
-            decisions["figure_style"] = {"value": "morandi_journal", "status": "defaulted", "source": "workflow"}
+            decisions["figure_style"] = {"value": "mono_slate", "status": "defaulted", "source": "workflow"}
     data.setdefault("human_requests", [])
 
     stages = data.setdefault("stages", {})
@@ -988,9 +1000,76 @@ def cmd_approve(args: argparse.Namespace) -> int:
             found["stage"] = args.stage
     if args.note:
         found["summary"] = args.note
+    val = getattr(args, "value", "")
+    if val:
+        found["value"] = val
+        if args.id == "S4a_route_selection":
+            decisions = data.setdefault("decisions", {})
+            decisions["model_route"] = {"value": val, "status": args.status, "source": "user"}
+    if args.id == "S4a_route_selection":
+        stages = data.setdefault("stages", {})
+        s4 = stages.setdefault("S4_model_design", {"status": "PENDING", "outputs": list(STAGE_SPECS["S4_model_design"]["outputs"])})
+        if args.status == "pending":
+            s4["status"] = "WAITING_HUMAN"
+        elif args.status in ("confirmed", "waived") and s4.get("status") == "WAITING_HUMAN":
+            s4["status"] = "READY"
+    if args.id == "S6b_empirical_cases_approval":
+        if val:
+            decisions = data.setdefault("decisions", {})
+            decisions["empirical_cases"] = {"value": val, "status": args.status, "source": "user"}
+        stages = data.setdefault("stages", {})
+        s6b = stages.setdefault("S6b_empirical_grounding", {"status": "PENDING", "outputs": list(STAGE_SPECS["S6b_empirical_grounding"]["outputs"])})
+        if args.status == "pending":
+            s6b["status"] = "WAITING_HUMAN"
+        elif args.status in ("confirmed", "waived") and s6b.get("status") == "WAITING_HUMAN":
+            s6b["status"] = "READY"
+    if args.id == "S7b_figure_plan_approval":
+        if val:
+            decisions = data.setdefault("decisions", {})
+            decisions["figure_style"] = {"value": val, "status": args.status, "source": "user"}
+        stages = data.setdefault("stages", {})
+        s7 = stages.setdefault("S7_figures", {"status": "PENDING", "outputs": list(STAGE_SPECS["S7_figures"]["outputs"])})
+        if args.status == "pending":
+            s7["status"] = "WAITING_HUMAN"
+        elif args.status in ("confirmed", "waived") and s7.get("status") == "WAITING_HUMAN":
+            s7["status"] = "READY"
+
+    p1_pol = getattr(args, "p1_policy", "")
+    if p1_pol:
+        decisions = data.setdefault("decisions", {})
+        decisions["p1_policy"] = {"value": p1_pol, "status": "confirmed", "source": "user"}
+    for kv in (getattr(args, "decision", None) or []):
+        if "=" in kv:
+            dk, dv = kv.split("=", 1)
+            dk, dv = dk.strip(), dv.strip()
+            if dk:
+                decisions = data.setdefault("decisions", {})
+                decisions[dk] = {"value": dv, "status": "confirmed", "source": "user"}
 
     manifest_path.write_text(dump_yaml(data), encoding="utf-8")
     print(f"[OK] 人工确认条目 `{args.id}` 状态已更新为 `{args.status}`")
+    return 0
+
+
+def cmd_set_stage(args: argparse.Namespace) -> int:
+    manifest_path = Path(args.manifest).resolve()
+    if not manifest_path.is_file():
+        print(f"[错误] manifest 不存在: {manifest_path}")
+        return 2
+    if args.stage not in STAGE_SPECS:
+        print(f"[错误] 未知阶段名: {args.stage}")
+        return 2
+    if args.status not in STAGE_STATES:
+        print(f"[错误] 非法阶段状态: {args.status}")
+        return 2
+    data = parse_yaml(manifest_path.read_text(encoding="utf-8"))
+    stages = data.setdefault("stages", {})
+    st_info = stages.setdefault(args.stage, {"status": args.status, "outputs": list(STAGE_SPECS[args.stage]["outputs"])})
+    st_info["status"] = args.status
+    if args.reason:
+        st_info["reason"] = args.reason
+    manifest_path.write_text(dump_yaml(data), encoding="utf-8")
+    print(f"[OK] 阶段 `{args.stage}` 状态已更新为 `{args.status}`" + (f"（原因：{args.reason}）" if args.reason else ""))
     return 0
 
 
@@ -1295,7 +1374,7 @@ approvals:
         )
         d_oa = parse_yaml(mp2.read_text(encoding="utf-8"))
         assert d_oa["project"]["mode"] == "o_award"
-        assert d_oa["decisions"]["figure_style"]["value"] == "morandi_journal", d_oa["decisions"]
+        assert d_oa["decisions"]["figure_style"]["value"] == "mono_slate", d_oa["decisions"]
         for st in STAGE_ORDER:
             d_oa["stages"][st]["status"] = "PASS"
         mp2.write_text(dump_yaml(d_oa), encoding="utf-8")
@@ -1348,7 +1427,40 @@ approvals:
         assert cmd_mark_current(argparse.Namespace(manifest=str(mp2), project=str(proj2), stage="", artifact=[], all=True)) == 0
         assert cmd_status(argparse.Namespace(manifest=str(mp2), project=str(proj2), strict=True, json=False)) == 0
 
-    print("[SELF-TEST] PASS 4/4 (including mark-current --all)")
+        # 5. S4a_route_selection hard pause (WAITING_HUMAN) -> confirmed locks decisions.model_route -> READY
+        assert cmd_approve(argparse.Namespace(manifest=str(mp2), id="S4a_route_selection", status="pending", stage="S4_model_design", value="", note="Review work/model_overview.html")) == 0
+        d_s4a = parse_yaml(mp2.read_text(encoding="utf-8"))
+        assert d_s4a["stages"]["S4_model_design"]["status"] == "WAITING_HUMAN"
+        assert cmd_status(argparse.Namespace(manifest=str(mp2), project=str(proj2), strict=True, json=False)) == 1
+        assert cmd_approve(argparse.Namespace(manifest=str(mp2), id="S4a_route_selection", status="confirmed", stage="S4_model_design", value="R2", p1_policy="auto_after_p1_gate", decision=[], note="Adopted R2")) == 0
+        d_s4a_ok = parse_yaml(mp2.read_text(encoding="utf-8"))
+        assert d_s4a_ok["stages"]["S4_model_design"]["status"] == "READY"
+        assert d_s4a_ok["decisions"]["model_route"]["value"] == "R2"
+        assert d_s4a_ok["decisions"]["p1_policy"]["value"] == "auto_after_p1_gate"
+        assert d_s4a_ok["decisions"]["model_route"]["status"] == "confirmed"
+
+        # 6. S6b_empirical_cases_approval, set-stage N/A & S7b_figure_plan_approval hard pauses
+        assert cmd_set_stage(argparse.Namespace(manifest=str(mp2), stage="S6b_empirical_grounding", status="N/A", reason="Abstract graph problem")) == 0
+        assert parse_yaml(mp2.read_text(encoding="utf-8"))["stages"]["S6b_empirical_grounding"]["status"] == "N/A"
+        assert cmd_approve(argparse.Namespace(manifest=str(mp2), id="S6b_empirical_cases_approval", status="pending", stage="S6b_empirical_grounding", value="", note="Review work/empirical_cases.html")) == 0
+        d_s6b = parse_yaml(mp2.read_text(encoding="utf-8"))
+        assert d_s6b["stages"]["S6b_empirical_grounding"]["status"] == "WAITING_HUMAN"
+        assert cmd_status(argparse.Namespace(manifest=str(mp2), project=str(proj2), strict=True, json=False)) == 1
+        assert cmd_approve(argparse.Namespace(manifest=str(mp2), id="S6b_empirical_cases_approval", status="confirmed", stage="S6b_empirical_grounding", value="CASE-01,CASE-03", note="Adopted 2 cases")) == 0
+        d_s6b_ok = parse_yaml(mp2.read_text(encoding="utf-8"))
+        assert d_s6b_ok["stages"]["S6b_empirical_grounding"]["status"] == "READY"
+        assert d_s6b_ok["decisions"]["empirical_cases"]["value"] == "CASE-01,CASE-03"
+
+        assert cmd_approve(argparse.Namespace(manifest=str(mp2), id="S7b_figure_plan_approval", status="pending", stage="S7_figures", value="", note="Review work/figure_plan.html")) == 0
+        d_s7b = parse_yaml(mp2.read_text(encoding="utf-8"))
+        assert d_s7b["stages"]["S7_figures"]["status"] == "WAITING_HUMAN"
+        assert cmd_status(argparse.Namespace(manifest=str(mp2), project=str(proj2), strict=True, json=False)) == 1
+        assert cmd_approve(argparse.Namespace(manifest=str(mp2), id="S7b_figure_plan_approval", status="confirmed", stage="S7_figures", value="mono_sage", note="Approved plan")) == 0
+        d_s7b_ok = parse_yaml(mp2.read_text(encoding="utf-8"))
+        assert d_s7b_ok["stages"]["S7_figures"]["status"] == "READY"
+        assert d_s7b_ok["decisions"]["figure_style"]["value"] == "mono_sage"
+
+    print("[SELF-TEST] PASS 7/7 (including mark-current --all, S4a, S6b & S7b approvals)")
     return 0
 
 
@@ -1389,7 +1501,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_app.add_argument("--id", required=True)
     p_app.add_argument("--status", required=True, choices=("confirmed", "waived", "pending"))
     p_app.add_argument("--stage", default="")
+    p_app.add_argument("--value", default="", help="可选：锁定值（如 S4a 路线 ID、S6b 案例 ID、S7b 色系名）")
+    p_app.add_argument("--p1-policy", default="", choices=("", "review_p1", "auto_after_p1_gate"), help="可选：S4a 确认时同步落盘 decisions.p1_policy")
+    p_app.add_argument("--decision", action="append", default=[], help="可选：同步写入 decisions.<k>=<v>（可重复）")
     p_app.add_argument("--note", default="")
+
+    p_ss = sub.add_parser("set-stage", help="将指定阶段置为 N/A / WAIVED / READY / PASS 等合法枚举（如纯抽象题跳过 S6b/S3）")
+    p_ss.add_argument("--manifest", default="work/run_manifest.yaml")
+    p_ss.add_argument("--stage", required=True)
+    p_ss.add_argument("--status", required=True, choices=sorted(STAGE_STATES))
+    p_ss.add_argument("--reason", default="")
 
     p_req = sub.add_parser("request", help="登记或更新人工协作外包工单（触发 WAITING_HUMAN / 恢复 READY）")
     p_req.add_argument("--manifest", default="work/run_manifest.yaml")
@@ -1424,6 +1545,7 @@ def main() -> int:
         "mark-current": cmd_mark_current,
         "invalidate": cmd_invalidate,
         "approve": cmd_approve,
+        "set-stage": cmd_set_stage,
         "request": cmd_request,
         "status": cmd_status,
     }

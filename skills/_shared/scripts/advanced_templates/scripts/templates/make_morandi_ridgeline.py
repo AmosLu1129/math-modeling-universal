@@ -86,9 +86,9 @@ def make_figure(output_stem: Path, cfg: dict | None = None) -> None:
 
     ps = _try_import_plot_style()
     if ps is not None:
-        pal = ps.apply("morandi_journal")
+        pal = ps.apply(os.environ.get("MATHFIG_THEME", "mono_slate"))
     else:
-        pal = ["#4E6E8E", "#C86D5B", "#6D9A87", "#D9A462", "#8E7A9E", "#9BA4AE"]
+        pal = ["#1F3B5C", "#3D6285", "#678AA8", "#96B1C7", "#C4D4E2", "#6E7781"]
         mpl.rcParams.update(
             {
                 "font.family": "sans-serif",

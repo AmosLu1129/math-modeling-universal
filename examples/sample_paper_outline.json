@@ -1,0 +1,127 @@
+{
+  "meta": {
+    "paper_title": "Balancing Nighttime Utility and Ecological Integrity: Radiative-Decay Multi-Objective Light Pollution Control",
+    "competition": "MCM/ICM",
+    "mode": "o_award",
+    "page_limit": 24,
+    "core_contradiction": "夜间照明同时带来安全收益与生态光污染代价，最优策略不是一刀切降亮度，而是沿空间衰减与光谱敏感轴精准削减无效溢光。"
+  },
+  "sections": [
+    {
+      "id": "SEC-1",
+      "title": "Introduction & Problem Analysis",
+      "sub_questions": [
+        "Q1"
+      ],
+      "core_claim": "界定光污染空间溢出与光谱非线性的核心矛盾，给出全篇数据流与因果闭环框架。",
+      "page_budget": 3.0,
+      "result_keys": [],
+      "figure_slots": [
+        {
+          "slot_id": "FIG-01",
+          "kind": "schematic",
+          "purpose_claim": "以全局方法论流程图一图讲透从 VIIRS 空间数据到物理核、多目标前沿与市政决策表的端到端闭环。",
+          "expected_chart_type": "methodology-architecture-flowchart"
+        }
+      ],
+      "table_slots": [
+        "TAB-01"
+      ]
+    },
+    {
+      "id": "SEC-2",
+      "title": "Model I: Radiative-Decay Spectral Risk Field (Q1)",
+      "sub_questions": [
+        "Q1"
+      ],
+      "core_claim": "构建距离衰减与生态光谱加权风险场，并验证其对四类典型区域的跨尺度区分力。",
+      "page_budget": 5.0,
+      "result_keys": [
+        "Q1.risk_index_urban",
+        "Q1.risk_index_protected"
+      ],
+      "figure_slots": [
+        {
+          "slot_id": "FIG-02",
+          "kind": "schematic",
+          "purpose_claim": "以物理机理剖面图直观展示城市溢光经大气散射跨界侵入保护区及蓝光节律抑制机制。",
+          "expected_chart_type": "physical-mechanism-diagram"
+        },
+        {
+          "slot_id": "FIG-03",
+          "kind": "data_chart",
+          "purpose_claim": "揭示四类区域光污染风险的多峰后验分布差异及城市—郊区过渡带的陡峭跃变拐点。",
+          "expected_chart_type": "morandi-ridgeline"
+        }
+      ],
+      "table_slots": [
+        "TAB-02"
+      ]
+    },
+    {
+      "id": "SEC-3",
+      "title": "Model II: Epsilon-Constraint Multi-Objective Intervention (Q2)",
+      "sub_questions": [
+        "Q2"
+      ],
+      "core_claim": "求解生态—成本—治安三目标 Pareto 前沿，定位边际减光收益急剧衰减的膝点策略。",
+      "page_budget": 6.0,
+      "result_keys": [
+        "Q2.pareto_knee_cost",
+        "Q2.eco_reduction_pct"
+      ],
+      "figure_slots": [
+        {
+          "slot_id": "FIG-04",
+          "kind": "data_chart",
+          "purpose_claim": "刻画成本与生态风险的二元响应曲面及底面 Pareto 等高投影，突出边际拐点膝点。",
+          "expected_chart_type": "morandi-3d-surface-proj"
+        },
+        {
+          "slot_id": "FIG-05",
+          "kind": "data_chart",
+          "purpose_claim": "展示三种干预政策从改造预算流向各区域减光收益的定量分配结构。",
+          "expected_chart_type": "morandi-sankey-flow"
+        }
+      ],
+      "table_slots": [
+        "TAB-03"
+      ]
+    },
+    {
+      "id": "SEC-4",
+      "title": "Validation, Sensitivity & Policy Deployment (Q3)",
+      "sub_questions": [
+        "Q3"
+      ],
+      "core_claim": "通过同口径消融、CRN 灵敏度与前后对照证明物理核与膝点方案稳健，输出无公式市政速查表。",
+      "page_budget": 6.5,
+      "result_keys": [
+        "validation.baseline_gain_pct",
+        "validation.noise_floor_pct"
+      ],
+      "figure_slots": [
+        {
+          "slot_id": "FIG-06",
+          "kind": "data_chart",
+          "purpose_claim": "对比干预前后四类典型区域的生态风险降幅，用哑铃增益直接证明精准控光谱优于一刀切降亮度。",
+          "expected_chart_type": "morandi-dumbbell"
+        },
+        {
+          "slot_id": "FIG-07",
+          "kind": "data_chart",
+          "purpose_claim": "揭示大气衰减指数与补贴率联合扰动下的策略稳健区间及蒙特卡洛噪声地板边界。",
+          "expected_chart_type": "paired-raincloud"
+        }
+      ],
+      "table_slots": [
+        "TAB-04"
+      ],
+      "empirical_cases": [
+        "CASE-01",
+        "CASE-02",
+        "CASE-03"
+      ]
+    }
+  ]
+}

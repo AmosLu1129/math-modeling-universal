@@ -1,7 +1,7 @@
 {
   "name": "math-modeling-universal",
-  "version": "4.2.0",
-  "description": "Cross-agent mathematical modeling competition workflow (11 Agent Skills compatible with Claude Code, Codex, OpenCode, DeepSeek Harness dsh, Qoder, Trae, Cursor, Windsurf, Gemini CLI, and Antigravity).",
+  "version": "4.6.0",
+  "description": "Cross-agent mathematical modeling competition workflow v4.6.0 (11 Agent Skills with S4a HTML route divergence, physical common-sense & S6b empirical calibration loop, S7a outline script+red-team gate, S7b figure plan HTML gate & mono_slate monochrome figures, and O-award anti-AI paper QA; compatible with Claude Code, Codex, OpenCode, DeepSeek Harness dsh, Qoder, Trae, Cursor, Windsurf, Gemini CLI, and Antigravity).",
   "author": {
     "name": "Math Modeling Workflow Team"
   },

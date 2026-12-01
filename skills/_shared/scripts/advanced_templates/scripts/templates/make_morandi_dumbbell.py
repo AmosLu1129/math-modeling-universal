@@ -70,7 +70,7 @@ def make_figure(output_stem: Path, cfg: dict | None = None) -> None:
 
     ps = _try_import_plot_style()
     if ps is not None:
-        ps.apply("morandi_journal")
+        ps.apply(os.environ.get("MATHFIG_THEME", "mono_slate"))
     else:
         mpl.rcParams.update(
             {
@@ -119,9 +119,9 @@ def make_figure(output_stem: Path, cfg: dict | None = None) -> None:
     for idx in range(n):
         b, a = before_vals[idx], after_vals[idx]
         improved = (a >= b) if higher_better else (a <= b)
-        seg_col = "#6D9A87" if improved else "#C86D5B"
-        dot_after_col = "#4E6E8E" if improved else "#C86D5B"
-        edge_after_col = "#344A61" if improved else "#964E40"
+        seg_col = "#678AA8" if improved else "#8F6E5D"
+        dot_after_col = "#1F3B5C" if improved else "#8F6E5D"
+        edge_after_col = "#152940" if improved else "#6E5244"
 
         ax.plot([b, a], [idx, idx], color=seg_col, linewidth=3.4, alpha=0.62, solid_capstyle="round", zorder=2)
 

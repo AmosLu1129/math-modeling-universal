@@ -853,33 +853,64 @@ def check_bibliography(paper_dir: Path, main_name: str | None = None, max_year: 
 
 
 def check_style_advisory(paper_dir: Path, main_name: str | None = None) -> CheckResult:
-    """柔和提示（仅 WARN 不阻断）：检测内部工程/配色词汇泄漏及部分模板 AI 副词。"""
+    """柔和提示（仅 WARN 不阻断）：检测内部工程/配色词汇、自我表扬/过度声称、统计术语误用、超长标题与占位队号（v4.6.0）。"""
     targets, lang = _select_source_targets(paper_dir, main_name)
     if not targets:
         return CheckResult("STYLE-ADVISORY", "PASS", "未发现源码文件，跳过文风提示", [])
 
     eng_re = re.compile(
-        r"\b(Morandi|terracotta|Code-to-Academic|Safety\s+Standards|HTML\s+Composite|machine\s+precision|\d+\s*DPI)\b",
+        r"\b(Morandi|terracotta|mono_slate|mono_sage|mono_indigo|mono_sand|Nano\s+Banana|Code-to-Academic|Safety\s+Standards|HTML\s+Composite|machine\s+precision|\d+\s*DPI)\b",
         re.I,
     )
     adverb_re = re.compile(r"\b(crucially|seamlessly|cleanly|fundamentally|remarkably|demonstrably|fatally\s+flawed)\b", re.I)
+    self_praise_re = re.compile(
+        r"(Navigation\s+Map\s+for\s+Judges|\b\d+/\d+\s+PASS\b|\b0\s+FAIL\b|\bhonest\s+residual\b|\bvalidates\s+our\s+physics\b|\bexact\s+(?:\\varepsilon|ε|epsilon)-constraint\b)",
+        re.I,
+    )
 
     warns: list[str] = []
+    full_prose_parts: list[str] = []
+    credible_hits: list[str] = []
+
     for path in targets:
         raw = _read_text(path)
         if _is_generated_macro_file(raw) or _is_backmatter_source(path):
             continue
         rel = path.relative_to(paper_dir).as_posix()
+
+        # Check title length & placeholder TeamNumber on raw LaTeX definitions
+        if lang == "tex":
+            m_title = re.search(r"\\(?:newcommand|renewcommand)\{\\PaperTitle\}\{([^}]+)\}", raw)
+            if m_title:
+                t_txt = re.sub(r"\\[a-zA-Z]+\s*", "", m_title.group(1)).strip()
+                t_words = [w for w in re.split(r"\s+", t_txt) if w]
+                if len(t_words) > 18 or len(t_txt) > 135:
+                    warns.append(f"{rel}: 论文标题偏长（{len(t_words)} 词 / {len(t_txt)} 字符，易折行至 3–4 行），建议精简至 ≤16–18 词（≤2 行）")
+            m_team = re.search(r"\\(?:newcommand|renewcommand)\{\\TeamNumber\}\{\s*([^}\s]+)\s*\}", raw)
+            if m_team and m_team.group(1).strip() in ("0000", "000000", "2600001", "1234567", "XXXX", "TBD"):
+                warns.append(f"{rel}: TeamNumber 仍为模板占位号 `{m_team.group(1).strip()}`，正式提交前请替换为官方控制号")
+
         clean = _strip_tex_for_code_leak(raw) if lang == "tex" else _strip_typ_nonprose(raw)
+        full_prose_parts.append(clean)
         for lno, line in enumerate(clean.splitlines(), 1):
             for m in eng_re.finditer(line):
                 warns.append(f"{rel}:{lno}: 内部工程/配色词 `{m.group(0)}` 建议改为纯学术表述")
             for m in adverb_re.finditer(line):
                 warns.append(f"{rel}:{lno}: 高频模板副词/绝对词 `{m.group(0)}` 建议精简或用具体数字替代")
+            for m in self_praise_re.finditer(line):
+                warns.append(f"{rel}:{lno}: 自我表扬/过度声称措辞 `{m.group(0)}` 易引发评委反感，建议改为克制客观陈述")
+            if re.search(r"\bcredible\s+(?:interval|band)s?\b", line, re.I):
+                credible_hits.append(f"{rel}:{lno}")
+
+    full_prose = "\n".join(full_prose_parts)
+    if credible_hits and not re.search(r"\b(Bayes(?:ian)?|posterior|MCMC|Metropolis|Gibbs|Dirichlet)\b", full_prose, re.I):
+        warns.append(
+            f"{credible_hits[0]}: 非贝叶斯分析中使用了 `credible interval/band`（共 {len(credible_hits)} 处），请改为 `prediction interval` 或 `uncertainty interval`"
+        )
 
     if warns:
-        return CheckResult("STYLE-ADVISORY", "WARN", f"发现 {len(warns)} 处文风/工程词提示（仅作建议，不阻断）", warns[:20])
-    return CheckResult("STYLE-ADVISORY", "PASS", "未发现明显工程/配色/模板副词残留", [])
+        return CheckResult("STYLE-ADVISORY", "WARN", f"发现 {len(warns)} 处文风/术语/工程词提示（仅作建议，不阻断）", warns[:20])
+    return CheckResult("STYLE-ADVISORY", "PASS", "未发现明显工程/配色/过度声称/模板副词残留", [])
 
 
 def detect_competition(paper_dir: Path, pages_text: list[str], explicit: str) -> str:
@@ -1061,7 +1092,19 @@ def run_qa(
     # 6. FIGURE-AUDIT
     checks.append(check_figures(paper_dir, main_path.name if main_path else None, min_fig_pt=min_fig_pt))
 
-    # 7. DEPTH-CHECK, BIB-AUDIT & STYLE-ADVISORY
+    # 7. DEPTH-CHECK, BIB-AUDIT, APPROVAL-GATE & STYLE-ADVISORY
+    mf_cand = paper_dir.resolve().parent.parent / "work" / "run_manifest.yaml"
+    if mf_cand.is_file():
+        mf_txt = mf_cand.read_text(encoding="utf-8", errors="ignore")
+        pending_gates = [
+            gid
+            for gid in ("S4a_route_selection", "S6b_empirical_cases_approval", "S7b_figure_plan_approval")
+            if re.search(rf"id:\s*{gid}\b[\s\S]{{0,220}}?status:\s*pending\b", mf_txt)
+        ]
+        if pending_gates:
+            checks.append(CheckResult("APPROVAL-GATE", "FAIL", f"存在未完成人工审批停顿：{pending_gates}", pending_gates))
+        else:
+            checks.append(CheckResult("APPROVAL-GATE", "PASS", "S4a/S6b/S7b 人工审定门禁均已闭环", []))
     checks.append(
         check_paper_depth(
             paper_dir,
@@ -1259,6 +1302,19 @@ def self_test() -> int:
         )
         assert check_bibliography(bib_dir, "main.tex").level == "PASS"
         assert check_style_advisory(bib_dir, "main.tex").level == "PASS"
+
+        # 5d. v4.6.0 Overclaim / non-Bayesian credible interval / overlong title / placeholder TeamNumber checks
+        v46_dir = root / "v46_style"
+        v46_dir.mkdir()
+        (v46_dir / "main.tex").write_text(
+            "\\newcommand{\\TeamNumber}{2600001}\n"
+            "\\newcommand{\\PaperTitle}{An Extremely Long Four-Line Mathematical Modeling Title That Packs Twenty-Five Different Technical Buzzwords Into One Overloaded Sentence}\n"
+            "Navigation Map for Judges: 10/10 PASS and Monte Carlo credible interval validates our physics.\n",
+            encoding="utf-8",
+        )
+        r_v46 = check_style_advisory(v46_dir, "main.tex")
+        blob_v46 = " ".join(r_v46.details)
+        assert r_v46.level == "WARN" and "TeamNumber" in blob_v46 and "标题偏长" in blob_v46 and "credible interval" in blob_v46 and "Navigation Map" in blob_v46, r_v46
 
         # 6. Live xelatex --compile --clean E2E check when available
         if shutil.which("xelatex"):

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import colorsys
 import json
 import re
 import sys
@@ -436,6 +437,58 @@ def check_colormaps(source: str, _backend: str) -> Finding:
     return finding("COLOR-MAP", "PASS", "No rainbow/jet/hsv color mapping detected")
 
 
+def check_color_harmony(source: str, _backend: str) -> Finding:
+    """检查源码是否误用高饱和纯色或高反差多色相混色（v4.4.0 同色系低饱和度门禁）。"""
+    mixed_pal_hits = regex_hits(
+        [
+            r"(?:cmap|palette|colormap)\s*=\s*['\"](?:tab10|Set1|Dark2|Paired|brg|gist_rainbow|nipy_spectral)['\"]",
+            r"plt\.cm\.(?:tab10|Set1|Dark2|Paired|brg|gist_rainbow)\b",
+        ],
+        source,
+    )
+    hex_codes = sorted({f"#{m.upper()}" for m in re.findall(r"#([0-9a-fA-F]{6})\b", source)})
+    garish: list[str] = []
+    chromatic_hues: list[tuple[str, float]] = []
+    for hx in hex_codes:
+        r, g, b = int(hx[1:3], 16) / 255.0, int(hx[3:5], 16) / 255.0, int(hx[5:7], 16) / 255.0
+        h, s, v = colorsys.rgb_to_hsv(r, g, b)
+        h_deg = h * 360.0
+        if s > 0.72 and v > 0.50:
+            garish.append(f"{hx}(S={s:.2f})")
+        if s >= 0.22 and 0.15 <= v <= 0.94:
+            chromatic_hues.append((hx, h_deg))
+
+    # 聚类不同色相簇（间隔 > 45° 视作不同色相）
+    hue_clusters: list[float] = []
+    for _, hd in chromatic_hues:
+        if all(min(abs(hd - c) % 360.0, 360.0 - (abs(hd - c) % 360.0)) > 45.0 for c in hue_clusters):
+            hue_clusters.append(hd)
+
+    if len(garish) >= 2:
+        return finding(
+            "COLOR-HARMONY",
+            "FAIL",
+            "Detected multiple high-saturation garish hex colors; use low-saturation monochromatic themes (plot_style.apply('mono_slate'))",
+            garish,
+        )
+    if len(hue_clusters) >= 3 and (garish or mixed_pal_hits):
+        return finding(
+            "COLOR-HARMONY",
+            "FAIL",
+            "High-contrast multi-hue palette mixing violates monochromatic low-saturation aesthetics (1A rule)",
+            mixed_pal_hits + [hx for hx, _ in chromatic_hues[:6]],
+        )
+    if mixed_pal_hits or garish or len(hue_clusters) >= 3:
+        ev = mixed_pal_hits + garish + ([f"{len(hue_clusters)} distinct hues"] if len(hue_clusters) >= 3 else [])
+        return finding(
+            "COLOR-HARMONY",
+            "WARN",
+            "Detected non-monochromatic or elevated-saturation colors; prefer plot_style mono_slate/mono_sage/mono_indigo/mono_sand (max 1 restrained accent)",
+            ev,
+        )
+    return finding("COLOR-HARMONY", "PASS", "Color choices conform to low-saturation monochromatic harmony")
+
+
 def check_editable_text(source: str, backend: str) -> Finding:
     if backend == "python":
         has_svg = bool(re.search(r"svg\.fonttype['\"]?\s*[:=]\s*['\"]none['\"]", source, re.IGNORECASE))
@@ -723,6 +776,7 @@ CHECKS: tuple[Callable[[str, str], Finding], ...] = (
     check_mathtext_glyph_floor,
     check_legend_label_case,
     check_colormaps,
+    check_color_harmony,
     check_editable_text,
     check_vector_exports,
     check_raster_exports,
@@ -853,6 +907,14 @@ LABEL_Y = 96.4
     good_py_findings = validate_source(good_python, "python")
     good_py_failures = [row for row in good_py_findings if row.level == "FAIL"]
     assert not good_py_failures, good_py_failures
+
+    garish_python = good_python + '\nCOLORS = ["#FF0000", "#00DD00", "#9900FF"]\n'
+    garish_map = {row.check_id: row for row in validate_source(garish_python, "python")}
+    assert garish_map["COLOR-HARMONY"].level == "FAIL", garish_map["COLOR-HARMONY"]
+
+    mono_python = good_python + '\nCOLORS = ["#1F3B5C", "#3D6285", "#678AA8", "#8F6E5D"]\n'
+    mono_map = {row.check_id: row for row in validate_source(mono_python, "python")}
+    assert mono_map["COLOR-HARMONY"].level == "PASS", mono_map["COLOR-HARMONY"]
 
     good_r_findings = validate_source(good_r, "r")
     good_r_failures = [row for row in good_r_findings if row.level == "FAIL"]

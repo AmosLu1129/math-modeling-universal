@@ -1,6 +1,8 @@
-# Math Modeling Universal Skills (`v4.2`)
+# Math Modeling Universal Skills (`v4.6.0`)
 
 跨 Agent、遵循 [Agent Skills 开放标准](https://agentskills.io) 的数学建模竞赛全流程技能包（11 个模块化 Skill + 共享工具链 `_shared/`）。一次安装，在 **Claude Code、OpenAI Codex、OpenCode、DeepSeek Harness (`dsh`)、Qoder / Qoder CN、Trae CN、Cursor、Windsurf、Gemini CLI 与 Antigravity** 中全局直接调用。
+
+> 完整版本演进与详细改动见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ---
 
@@ -8,31 +10,45 @@
 
 | 技能目录 (`name`) | 阶段 | 核心能力与内置门禁 |
 |---|---|---|
-| `math-modeling-workflow` | 全流程编排 | 按题型裁剪阶段、DAG 状态追踪 (`manifest_cli.py` + `mark-current --all`)、P1/P2 人工确认门禁 |
-| `math-problem-analysis` | S1 审题拆题 | 隐藏文本/零宽字符/白底小字防 AI 误导审计 (`problem_integrity_check.py`)、核心矛盾提炼与动词/答案形态核对表 |
-| `math-data-prep` | S2 数据清洗 | `.mat` / `.xlsx` / `.csv` 清洗、无附件参数字典与量级预检 |
-| `math-literature-review` | S3 文献综述 | Crossref / OpenAlex / arXiv / CNKI 调研与 DOI 真实性活体校验 (`verify_references.py`) |
-| `math-model-design` | S4 模型设计 | 无模板自由发散沙盒、奥卡姆剃刀基线升级、4 轴编码前反误导审计与 3 级假设溯源 (`check_formulation.py --phase p1`) |
-| `math-model-solver` | S5 编程求解 | 模块化分阶段缓存 (`stage_cache.py`)、闭式校验 + 非构造性 OOS 基线、独立约束检查与 `key_metrics` 契约 (`--phase p3`) |
-| `math-model-validation` | S6 验证定稿 | 极限退化、同表 CRN 敏感性（含「所以呢」判据）、有效数字一致、适用边界与独立 `Model Weaknesses` 剖析 (`--phase all`) |
-| `math-figures` | S7 出版图表 | **16 套**高级模板（含 3D 柱面/山脊/哑铃/桑基）、去背与 HTML/SVG `{{key}}` 动态数据绑定 (`render_html_figure.py --results`)、`layout_qa`、`figure_qa access` |
-| `math-paper-writing` | S8 论文写作 | 14 中 + 3 英竞赛模板（含 `algorithm`/`tcolorbox`）、`export_paper_macros.py --format-mode smart`（`Decimal` `ROUND_HALF_UP` 智能有效数字） |
-| `math-paper-humanize` | S9 人工化润色 | 摘要平实首段（禁晦涩下标与 AI 副词套话）、真实迭代取舍叙事、改写不变量校验 (`invariance_check.py`)、竞赛级 AI 使用披露 |
-| `math-paper-review` | S10 终审打包 | 4 路并发语义红队审计、`paper_qa.py`（`BIB-AUDIT` 文献年份/键审计 + 非阻塞 `STYLE-ADVISORY` + `--compile` 同步 `paper.pdf`）、`pack_submission.py` 洁净室白名单提交包 |
-
-### `v4.2` 冲 O 奖全套增强要点
-- **保独创性的发散×实证建模与轻量机械门禁（S1–S6）**：支持 `--mode o_award`（兼顾创作自由度与 `v4.1` 客观门禁保底）；S1 引入一句话核心矛盾、题面动词与答案形态核对；S4 新增**无模板自由发散沙盒（先想透、后形式化）**、4 轴编码前自查、奥卡姆剃刀剪枝与 3 级假设溯源表；`check_formulation.py` 放宽自然中英文表达识别，绝不用僵化八股正则扼杀原创结构；S5 新增可选模块化求解缓存 `_shared/scripts/stage_cache.py`（按参数/输入/代码 SHA-256 自动失效，支持 `MM_FORCE_RECOMPUTE=1` 冷启动校验）；S6 新增 2–3 位有效数字一致性、同表 CRN 消融/灵敏度规则，以及独立的 **Model Weaknesses（模型自身弱点）** 披露。
-- **统计图升级、3D 渲染与 HTML `{{key}}` 动态数据注入（S7）**：`plot_style.py` 新增 `morandi_journal` / `morandi_cool` / `morandi_pastel` 主题与 6 项微排版规则；新增 5 套高阶统计图模板（共 16 套，并钳位 `make_morandi_3d_surface_proj.py` 非负 `z_floor`、移除模板内部配色词）；`asset_cutout.py` + `render_html_figure.py` 支持「3D 资产 + HTML/SVG + 数学公式」双层总装，并新增 `--results results.json` 对 `{{key}}` / `{{key:.2f}}` / `{{key:pct1}}` 占位符进行 `ROUND_HALF_UP` 动态注入与纯学术默认页脚。
-- **客观文献与排版审计、高精度宏、四路红队与洁净室打包（S0/S8–S10）**：`export_paper_macros.py` 修复百分比浮点精度并全面采用 `Decimal` `ROUND_HALF_UP`；`paper_qa.py` 新增 `BIB-AUDIT`（引用未定义 `FAIL`、时间穿越年份 `FAIL`）、非阻塞 `STYLE-ADVISORY`（提醒清理内部配色/QA 词及 AI 高频副词而不阻塞正文）、`--compile` 自动同步 `paper.pdf` 并放宽 `DEPTH-CHECK` 篇幅下限；`manifest_cli.py mark-current --all` 支持拓扑单趟刷新；S10 支持**4 路独立红队子代理语义审计**及 `_shared/scripts/pack_submission.py` 洁净室白名单打包与 `SHA256SUMS.txt` 校验。
-
-### `v4.1` 更新要点（2026 MCM C 深度评审闭环沉淀）
-- **模型设计与归因防线（S4）**：强制检查标准化/排序前的**代数抵消参数**（如 $z(\gamma \ln v) \equiv z(\ln v)$ 改用 Box-Cox $\lambda$）；禁止把争议案例写进硬约束制造假 100%，强制划分 **Train/Holdout** 留出集；反演隐变量回归必须配**无反演直接观测通道**、BH-FDR $q$ 值及 $n<10$ 低功效标记。
-- **反演 OOS 与统一后验口径（S5/S6）**：强制区分**样本内可行性**与**无泄露非构造性 OOS 基线**（Naive / 顺延 / LOSO）；当点估计压平变异性时强制扫描**离散度比 × 相关性 2D 相变边界 $R^*(\rho)$**；统一主表与敏感性分析的抽样集合，前置 `key_metrics` 契约且前沿剪枝后必重算 `HV`。
-- **排版与打包自动化门禁（S8/S10）**：`paper_qa.py` 新增拦截 `\resizebox/\scalebox{!}{\%` 与对齐环境内 `\&`；修复 `render_check.py` 四边（`top/bottom/left/right`）内容触边检测；`consistency_check.py` 扩展 SD/companion frontier 明细过滤；提交打包前清理 `__pycache__`。
+| `math-modeling-workflow` | 全流程编排 | 可裁剪 13 阶段 DAG 状态追踪（`manifest_cli.py` + `set-stage` / `approve` / `mark-current --all`）、`S4a` / `S6b` / `S7b` 离线 HTML 人工审定停顿门禁 |
+| `math-problem-analysis` | S1 审题拆题 | 隐藏文本/零宽字符/白底小字防 AI 误导审计（`problem_integrity_check.py`）、核心矛盾提炼与动词/答案形态核对表 |
+| `math-data-prep` | S2 数据清洗 | `.mat` / `.xlsx` / `.csv` 清洗、无附件参数字典（含 `[low, high]` 物理区间）与量级预检 |
+| `math-literature-review` | S3 文献综述 | Crossref / OpenAlex / arXiv / CNKI 调研、**往届 O/F 奖与评委点评通道**、DOI 真实性活体校验（`verify_references.py`） |
+| `math-model-design` | S4a / S4b 建模 | **`S4a` 正交多路线发散 + 离线 HTML 审定工作台**（`build_model_overview.py`，防伪发散与混搭选型）→ **`S4b` 锁定路线形式化**与 3 级假设溯源（`check_formulation.py --phase p1 --require-overview`） |
+| `math-model-solver` | S5 编程求解 | 模块化分阶段缓存（`stage_cache.py`）、闭式/退化校验 + 物理常识锚点核查、独立约束检查与 `key_metrics` 契约（`--phase p3`） |
+| `math-model-validation` | S6 / S6b 验证 | **物理常识锚点门禁** + 物理边界 Tornado + 同表 CRN 敏感性与 `Model Weaknesses`；**`S6b` 现实外部基准对照与人工筛选停顿**（`check_empirical_cases.py`，偏差 `>20%` 触发 `M1 → M1.1` 闭环校准并单向导出 `empirical_benchmarks.json`） |
+| `math-figures` | S7b / S7c 制图 | **`S7b` 图表规划 HTML 审定门禁**（`build_figure_plan.py`，自动预建 `assets/`）→ **双轨出版级制图**：轨道 1 零文字基底图 + HTML/SVG 覆字（插 300 DPI PNG 避 Type-3 字体）、轨道 2 **16 套 `mono_slate` 同色系低饱和高级数据图模板**（矢量 PDF + `COLOR-HARMONY` / `figure_qa harmony` 审计） |
+| `math-paper-writing` | S7a / S8 写作 | **`S7a` 大纲前置双检**（`check_outline.py` 确定性对账 + 独立只读红队审查 `PASS`）→ 14 中 + 3 英竞赛模板、`export_paper_macros.py --format-mode smart` 单源宏、标题与摘要瘦身纪律 |
+| `math-paper-humanize` | S9 人工化润色 | 摘要平实主线（每问 1–2 个常规核心数字、禁极端值盖过常态）、真实迭代取舍叙事、术语诚实性核查、改写不变量校验（`invariance_check.py`）、竞赛级 AI 使用披露 |
+| `math-paper-review` | S10 终审打包 | 4 路并发红队审计、`paper_qa.py`（`APPROVAL-GATE` + `BIB-AUDIT` + 扩展去 AI 味/术语诚实/标题长度/占位队号 `STYLE-ADVISORY` + `--compile` 同步 `paper.pdf`）、`consistency_check.py --check-fabricated` 与 `pack_submission.py` 洁净室打包 |
 
 ---
 
-## 二、一键全局安装（零重复冗余）
+## 二、`v4.6.0` 核心升级亮点（`v4.2.0` → `v4.6.0`）
+
+1. **物理常识门禁与 `S6b → S5` 实证闭环校准（`v4.6.0` + `v4.5.0/v4.5.1`）**
+   - 新增 **§6.13 物理/领域常识锚点核查**：求解与验证阶段除数学约束外，强制交叉检查待机时长、极端工况表现、关键物理参数量级与控制变量物理含义，防止出现“数学约束全过但物理违背常识”的硬伤。
+   - 新增 **`S6b_empirical_grounding` 外部现实案例对照阶段**（`check_empirical_cases.py`）：按 `L3/L2/L1` 三级证据分级对照赛前公开发表基准（`o_award` 档必含 `L1` 边界反例防樱桃采摘），自动生成交互式审定页 `work/empirical_cases.html` 并单向导出 `empirical_benchmarks.json` 与 `references.csv`（零 DAG 回环死锁）。
+   - **偏差 `>20%` 校准返工闭环**：当 `L2/L3` 外部基准偏差超过 20% 且可归因于可补齐的单一机理时，触发 `M1 → M1.1` 参数/机理修正重跑并展示修正前后收敛对比，而不是把问题留给 `Model Weaknesses` 却宣称“验证了模型”。
+2. **S4a 开放题正交路线发散 + 离线 HTML 交互审定工作台（`v4.3.0`）**
+   - 将 S4 拆分为 **`S4a`（正交多路线发散 + 人工审核停顿）→ `S4b`（锁定路线后形式化）**；`build_model_overview.py` 校验路线数量、创新×稳定性跨度与范式 Jaccard 差异，自动渲染离线交互式 `work/model_overview.html` 支持小问级混搭并一键复制决策回传。
+   - `math-literature-review` 新增往届类似题 O/F 奖与评委点评通道，强制区分 `verified_paper` 与 `paradigm_synthesis`。
+3. **S7a 大纲前置双检 + S7b 图表规划停顿 + 同色系低饱和顶刊视觉体系（`v4.4.0` + `v4.5.1` + `v4.6.0`）**
+   - 画图前必须通过 **`S7a` 大纲双重检验**（`check_outline.py` 确定性对账 + 独立只读红队五维审计 `PASS`）与 **`S7b` 图表规划 HTML 人工审定**（`build_figure_plan.py` 校验图型多样性与槽位绑定，并自动预建 `work/figures/assets/`）。
+   - 全篇锁定 **同色系低饱和度（1A 规则）**：`plot_style.py` 默认 `mono_slate`（另配 `mono_sage` / `mono_indigo` / `mono_sand`），全部 **16 套高级图模板** 已统一升级至低饱和单色系并通过 `validate_figure_src.py COLOR-HARMONY` 与 `figure_qa.py harmony` 像素级审计；双轨输出固化为“覆字示意图插 300 DPI PNG（0 Type-3 字体）+ 纯数据图插 `pdf.fonttype=42` 矢量 PDF”。
+4. **灵敏度物理边界守卫与去 AI 味终审门禁（`v4.6.0`）**
+   - Local Tornado 严格限定按 `given_params.csv` `[low, high]` 物理区间扫参（禁对效率等有界参数机械 $\pm 20\%$ 越界），剔除平凡线性项占榜。
+   - `paper_qa.py` `STYLE-ADVISORY` 新增自动检出非贝叶斯 `credible interval`、网格穷举自称 `exact ε-constraint`、无推导滥用 `Buckingham Π`、`Navigation Map for Judges` / `10/10 PASS` / `0 FAIL` / `honest residual` / `validates our physics`、超长标题（`>18` 词/`>135` 字符）及占位控制号。
+
+### 离线交互式审定工作台示例（`examples/`）
+仓库内置 3 个零依赖离线 HTML 审定页样例，可直接用浏览器打开预览：
+- [`examples/sample_model_overview.html`](examples/sample_model_overview.html) — `S4a` 多路线对比、2D 象限与跨问混搭工作台
+- [`examples/sample_empirical_cases.html`](examples/sample_empirical_cases.html) — `S6b` 现实外部实证基准逐案筛选工作台
+- [`examples/sample_figure_plan.html`](examples/sample_figure_plan.html) — `S7b` 图表总规划、色系切换与零文字提示词审定台
+
+---
+
+## 三、一键全局安装（零重复冗余）
 
 ### 从 GitHub 克隆仓库
 Git 仓库中仅追踪唯一真源 `skills/_shared/`；在本地运行 `install.py` / `install.ps1` / `install.sh` 后，会自动在每个 `skills/math-*/` 下挂载或复制 `_shared` 并注册到本机各个 Agent：
@@ -75,7 +91,7 @@ python3 verify_install.py
 
 ---
 
-## 三、支持 Agent 与全局路径清单
+## 四、支持 Agent 与全局路径清单
 
 | Agent 宿主 | 全局路径 | 说明 / 触发方式 |
 |---|---|---|
@@ -91,7 +107,7 @@ python3 verify_install.py
 
 ---
 
-## 四、`SKILL.md` 如何零改造跨 Agent 运行 `_shared/`
+## 五、`SKILL.md` 如何零改造跨 Agent 运行 `_shared/`
 
 为避免在各个 Agent 顶级 `skills/` 目录下产生不被识别的杂散 `_shared` 目录：
 1. 所有公共脚本（`scripts/`）、参考规范（`references/`）与竞赛模板（`templates/`）均保存在唯一的真源目录 `skills/_shared/` 中。
@@ -100,7 +116,7 @@ python3 verify_install.py
 
 ---
 
-## 五、安全卸载 / 去重
+## 六、安全卸载 / 去重
 
 卸载脚本**仅删除**由本仓库挂载的 11 个 `math-*` 目录（含 `.math-modeling-managed.json` 标记），绝不触碰你原有的其他技能或工作区数据：
 
@@ -114,7 +130,7 @@ python uninstall.py --agents codex,opencode,dsh,trae-cn
 
 ---
 
-## 六、引用与致谢（Credits & Acknowledgments）
+## 七、引用与致谢（Credits & Acknowledgments）
 
 本项目的架构设计、作图规范、静态审计规则与去套话机制移植、改写并感谢以下开源项目、研究规范与社区成果：
 
@@ -148,9 +164,8 @@ python uninstall.py --agents codex,opencode,dsh,trae-cn
 
 ---
 
-## 七、开源许可（License）
+## 八、开源许可（License）
 
 本仓库整体以 **MIT License** 发布，详见 [`LICENSE`](LICENSE)。
 
 部分参考或重构自第三方开源项目的脚本与规范文件（如源自 `PaperSpine`、`skill-deslop`、`stop-slop` 的 MIT 方法论与清单，以及 `validate_figure_src.py` 中重构自 Apache-2.0 `academic-figure-skill` 规则结构的静态检查规则）已在对应文件头部或致谢章节中保留各自原始归属与许可说明。
-

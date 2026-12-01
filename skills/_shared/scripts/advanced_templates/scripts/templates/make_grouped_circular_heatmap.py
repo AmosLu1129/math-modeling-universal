@@ -31,26 +31,26 @@ class PairGroup:
 
 
 TRAITS_OUTER_TO_INNER = [
-    TraitSpec("Insomnia", "#51448a", "#e7e4f2"),
-    TraitSpec("Sleep duration", "#606766", "#ededeb"),
-    TraitSpec("Long sleep", "#4e9568", "#e2f0e4"),
-    TraitSpec("Short sleep", "#bd454c", "#f5dddd"),
-    TraitSpec("Chronotype", "#7b54b9", "#ece3f6"),
-    TraitSpec("Morningness", "#3d719b", "#e3edf5"),
-    TraitSpec("Napping frequency", "#e58a50", "#f9e4d5"),
-    TraitSpec("Sleepiness", "#5d6a67", "#e3e9e8"),
+    TraitSpec("Insomnia", "#1F3B5C", "#E6EEF4"),
+    TraitSpec("Sleep duration", "#2B4A6D", "#E8EFF5"),
+    TraitSpec("Long sleep", "#3D6285", "#EAF0F6"),
+    TraitSpec("Short sleep", "#527698", "#ECF2F7"),
+    TraitSpec("Chronotype", "#678AA8", "#EEF3F8"),
+    TraitSpec("Morningness", "#7E9EB8", "#F0F5F9"),
+    TraitSpec("Napping frequency", "#96B1C7", "#F2F6FA"),
+    TraitSpec("Sleepiness", "#6E7781", "#EEF0F2"),
 ]
 
 
 PAIR_GROUPS = [
-    PairGroup("Sleep traits to cortical surface area", "#a9d9e8", 10),
-    PairGroup("Sleep traits to cortical thickness", "#1f79b5", 10),
-    PairGroup("Sleep traits to subcortical volume", "#9ee48e", 10),
-    PairGroup("Sleep traits to longitudinal change", "#22a33a", 10),
-    PairGroup("Cortical surface area to sleep traits", "#f28a9e", 12),
-    PairGroup("Cortical thickness to sleep traits", "#f7ba67", 12),
-    PairGroup("Subcortical volume to sleep traits", "#c8b3d8", 14),
-    PairGroup("Longitudinal change to sleep traits", "#7b3db6", 14),
+    PairGroup("Sleep traits to cortical surface area", "#C4D4E2", 10),
+    PairGroup("Sleep traits to cortical thickness", "#96B1C7", 10),
+    PairGroup("Sleep traits to subcortical volume", "#678AA8", 10),
+    PairGroup("Sleep traits to longitudinal change", "#3D6285", 10),
+    PairGroup("Cortical surface area to sleep traits", "#1F3B5C", 12),
+    PairGroup("Cortical thickness to sleep traits", "#527698", 12),
+    PairGroup("Subcortical volume to sleep traits", "#7E9EB8", 14),
+    PairGroup("Longitudinal change to sleep traits", "#6E7781", 14),
 ]
 
 

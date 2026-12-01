@@ -17,10 +17,11 @@ description: 论文人工化润色。统一全文文风与作者声音，去除�
 1. **统一文风与克制科研者人格（中英分轨，默认关闭俏皮幽默）**：
    - 全文统一采用 **Problem → Tension → Insight → Solution** 叙事张力，呈现冷静、克制、重证据的科研作者声音，消除“各节像不同模板拼凑”与流水账式汇报；
    - **默认严谨学术语气（中英文一致）**：**默认关闭**所有拟人调侃、俏皮比喻或冷幽默修辞（仅当用户明确要求时，才允许按 `references/english-humanize.md` §2.5 轻点 ≤2–3 处且严禁拟人化表述如 *"No model stays polite..."*）。
-2. **去模板腔、AI 副词腔、代码腔与工程质检腔**：
-   - 删减空洞中文套话（“综上所述”“值得注意的是”“在很大程度上”）与英文高频 AI 副词/过度断言词（`strictly`、`cleanly`、`crucially`、`fundamentally`、`seamlessly`、`remarkably`、`demonstrably`、`proves`、`exact`、`fatally flawed`），**让数字自己说话**；
-   - 将过长复合句拆短（优先短清晰句），并在专业术语首现时补一句大白话解释，控制术语密度；
-   - 彻底清理 `snake_case` 代码变量名、虚假 4–5 位小数/尾零，以及内部工程字样（`20/20 PASS`、`Safety Standards`、`Code-to-Academic`、配色词汇如 `Morandi`/`terracotta`、渲染参数字样）。
+2. **去模板腔、AI 副词腔、方法拔高腔与工程质检腔（v4.6.0 升级）**：
+   - 删减空洞中文套话（“综上所述”“值得注意的是”“在很大程度上”）与英文高频 AI 副词/过度断言词（`strictly`、`cleanly`、`crucially`、`fundamentally`、`seamlessly`、`remarkably`、`demonstrably`、`proves`、`fatally flawed`），**让数字自己说话**；
+   - **拦截方法命名拔高与自我表扬（美赛评委头号扣分项）**：① 非贝叶斯 Monte Carlo 区间一律改为 `prediction/uncertainty interval`（禁误用 `credible interval`）；② 有限网格穷举改称 `grid-based screening`（禁夸称 `exact ε-constraint`）；③ 未按量纲矩阵推导的经验无量纲比值改称 `dimensionless regime criteria`（禁滥用 `Buckingham Π`）；④ 彻底清除 `Navigation Map for Judges`、`10/10 PASS / 0 FAIL`、`honest residual`、`validates our physics`、`verified to 10^-12` 等工程腔/自我表扬句式；
+   - 将过长复合句拆短、控制摘要数字密度（每问 1–2 个常规工况核心数字，标题 $\le 18$ 词 / $\le 2$ 行），首次出现的专业术语补一句大白话解释，严禁重复堆砌自造概念黑话；
+   - 彻底清理 `snake_case` 代码变量名、虚假 4–5 位小数/尾零，以及配色/渲染词（`Morandi`、`mono_slate`、`Nano Banana`、`terracotta`、`300 DPI HTML`）。
 3. **注入真实作者性（取舍演进 + 不许编造）**：基于 `work/iteration_log.md`、`infeasibility_report.md` 或 `validation_report.md`，主动补充 1–2 处真实建模迭代取舍与自我质疑（*“最初尝试 X → 发现边界局限 Y → 改用 Z”*）以及独立「模型自身弱点」坦诚反思，严禁为了“像人写”新编踩坑故事。
 4. **防幻觉核实**：逐条核对文献真实性与数字一致性；润色**不得改变任何结果数字、公式、符号与交叉引用**。
 5. **可读性打磨**：长短句交错、段落结构“问题张力 → 机制洞见 → 量化证据 → 结论小结”、图表与正文呼应。

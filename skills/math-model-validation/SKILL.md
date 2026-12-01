@@ -1,21 +1,28 @@
 ---
 name: math-model-validation
-description: 验证数学模型的正确性与稳健性：执行极端边界与第一性原理退化检验、消融/基线对比、交叉验证/残差/可行性复核、参数灵敏度分析（±5% 到 ±20%）与适用边界分析，产出 validation_report.md 并定稿 final_models.md。当模型跑完需要证伪检验、灵敏度分析或定稿最终公式时使用。
+description: 验证数学模型的正确性、稳健性与外部实证性：上半场（S6）执行极端边界退化检验、消融/基线对比、交叉验证/残差/灵敏度（±5% 到 ±20%）与适用边界分析，产出 validation_report.md 并定稿 final_models.md；下半场（S6b）检索现实相似案例公开数据做外部实证对照（L3 定量/L2 量级/L1 边界反例），生成交互式 empirical_cases.html 并硬停顿交用户筛选确认后同步至 results.json 与 references.csv。
 ---
 
-# 模型检验与灵敏度分析
+# 模型检验、灵敏度与现实案例实证对照（S6 → S6b）
 
 ## 输入输出
 
-- 输入：`work/results.json`、`work/model_doc.md`、`work/code/`、`work/constraint_check.md`
-- 输出：`work/validation_report.md`、`work/final_models.md`（**定稿，权威**）
+- **S6 内部验证**：
+  - 输入：`work/results.json`、`work/model_doc.md`、`work/code/`、`work/constraint_check.md`
+  - 输出：`work/validation_report.md`、`work/final_models.md`（**定稿，权威**）
+- **S6b 现实相似案例外部实证对照（S6 通过后、S7a 大纲前）**：
+  - 输入：`work/results.json`、`work/final_models.md`、`work/validation_report.md`、`work/references.csv`
+  - 输出：`work/empirical_cases.json`、`work/empirical_cases.md`、`work/empirical_cases.html`（硬停顿审定页），审定后导出独立下游 `work/empirical_benchmarks.json`（供 `fact_sheet.py`、`check_outline.py` 与 S10 `consistency_check.py` 读取，绝不反向改写上游 `results.json`）并一键 `--sync-refs work/references.csv`
 
 ## 本环节硬门禁（不可跳过）
 
 > 全文规则见 `_shared/references/model-first-sop.md`（§5 迭代预算、§6 能跑≠对）；复杂优化/OOD 实测案例见 `references/validation-lessons.md`。**本环节的使命是“证伪自己”，不是凑好看的图。**
 
 1. **先查独立约束复核**：必须引用 `work/constraint_check.md`（逐条 C 编号 PASS/FAIL + 目标值独立复算偏差）。缺失或仍有 FAIL → 退回 `math-model-solver`。
-2. **第一性原理、实证基准锚定与极端边界退化检验（2026 升级）**：
+2. **第一性原理、物理常识锚定与极端边界退化检验（v4.6.0 升级）**：
+   - **物理/领域常识锚点审查（防数学 PASS 但常识荒谬）**：独立约束检查全 PASS 仅代表数值合规，必须追加**领域常识量级复核**（常规空载/待机时间、全新设备中低电量极端温区表现、关键物理常数如内阻/热容/效率是否符合真实硬件量级；频率缩放与任务总耗时是否混淆）。一旦出现违背常识的极端值（如新机半电低温十几秒关机、待机仅一日半），必须立即退回 S5 重新标定参数或修正子模型，严禁硬拗成“模型发现”。
+   - **局部灵敏度物理边界守卫**：Tornado 扰动必须严格采用 `given_params.csv` 的 `[low, high]` 物理区间，**严禁对有界效率/概率参数机械套用 $\pm 20\%$ 越界扰动**（如 $\eta = 0.90 \times 1.2 = 1.08 > 1$），并剔除平凡线性恒等式（如 $Q_{\text{nom}} \pm 20\% \Rightarrow \pm 20\%$）。
+   - **方法与统计术语诚实性守卫**：① 非贝叶斯 Monte Carlo 抽样区间必须称 **prediction / uncertainty interval**，严禁误用贝叶斯术语 `credible interval`；② 离散小网格穷举（如 168 格点）须如实称 **grid-based $\varepsilon$-constraint screening**，严禁夸称为 `exact ε-constraint optimization`；③ 经验无量纲比值须称 **dimensionless regime criteria / scaling indices**，除非严格写出量纲矩阵零空间推导否则禁用 `Buckingham Π` 名号，且所有临界阈值须交代推导依据并前后文统一；④ 勿把 `1e-12` 级代码单元测试一致性当成论文验证亮点。
    - **退化一致性检验**：令扰动/摩擦/约束收紧参数退化到极端值（0 或 $\infty$）或压回上游简化口径，检验模型是否逐项退化为已知解析解或上游 LP/闭式锚点（写 `assert` 验证）。
    - **真实世界实证锚点点对点验真（无附件/开放题 `o_award` 必做）**：若阶段 2 收集了 `work/data_clean/benchmarks/` 的具象真实测量基准（如真实机型曲线、具体遗址参数），必须在此执行模型输出 vs 实测曲线的逐点残差、MAE/RMSE 校验并给出误差物理解释，禁止仅用抽象合成情景宣称有效。
    - **基线与消融对照（支撑 Before-vs-After 视觉证明）**：若主模型在简单基线之上做了升阶，必须给出同口径消融/基线对比，并在 `results.json` / `validation_report.md` 结构化落盘净收益明细表（供阶段 7 套用 `morandi-dumbbell` 等对比图），证明升阶确实带来可验证的精度或可行性增益。
@@ -47,3 +54,24 @@ description: 验证数学模型的正确性与稳健性：执行极端边界与�
 ## final_models.md 定稿要求
 
 整合全部迭代后的**权威版本**：完整带编号方程 + 全部参数数值代入 + 对应验证指标。写作环节与审查环节以此文件和 `results.json` 为唯一真源。
+
+## S6b：现实相似案例外部实证对照（硬停顿，先于 S7a 大纲）
+
+> 详细契约见 `_shared/references/empirical-grounding-sop.md`。美赛 MCM/ICM 开放题、无真值测试集机理/政策题与 `o_award` 档默认必做；纯抽象或强封闭真值题允许标 `applicability: not_applicable`（宁缺毋滥，**严禁编造或硬凑**）。
+
+1. **联网检索真实公开参照案例**：仅采信权威公开统计（政府/国际组织/同行评审论文/市政白皮书/核验媒体），严格遵守 **`publish_year <= 赛题年份`**（禁时间穿越、禁凭记忆编数）。
+2. **三级对照与反樱桃采摘**：按 `L3_quantitative_calibration`（定量对账）/ `L2_order_and_direction`（量级与方向）/ `L1_boundary_counterexample`（偏差反例，归因至具体假设 `A_k`）分类；`o_award` 档多案例强制包含至少 1 条 `L1` 偏差/边界对照例，严禁只报喜不报忧。
+3. **脚本校验 + 生成交互式审核页**：
+   ```bash
+   python _shared/scripts/check_empirical_cases.py \
+     --input work/empirical_cases.json \
+     --results work/results.json \
+     --refs work/references.csv \
+     --out-md work/empirical_cases.md \
+     --out-html work/empirical_cases.html \
+     --verify-urls
+   ```
+4. **硬停顿交用户筛选（`WAITING_HUMAN`）**：
+   - 执行 `manifest_cli.py approve --manifest work/run_manifest.yaml --id S6b_empirical_cases_approval --stage S6b_empirical_grounding --status pending --note "请审阅 work/empirical_cases.html 筛选要写入大纲与论文的现实案例"` 并暂停；
+   - 收到用户 `[S6b_EMPIRICAL_CASES_DECISION]` 后，更新审批为 `confirmed`（或用户全剔除时为 `waived`），执行：
+     `python _shared/scripts/check_empirical_cases.py --input work/empirical_cases.json --export-benchmarks work/empirical_benchmarks.json --sync-refs work/references.csv --approved-ids <IDs>`（全剔除时传 `--waive`），再跑 `verify_references.py` 校验新增引文，随后移交 S7a 论文大纲（严禁反向修改上游 `work/results.json`，避免 DAG 自标脏）。

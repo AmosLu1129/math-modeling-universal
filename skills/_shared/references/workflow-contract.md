@@ -32,7 +32,7 @@ human_requests: []
 
 Run mode summary:
 - `competition`: compact high-rigor closed loop (default `figure_style: competition`).
-- **`o_award`**: full depth, Morandi visual polish (`figure_style: morandi_journal` defaulted), real-world empirical anchor (when data-less), 10–14 figures, 21–24 main pages (MCM/ICM), strict `CODE-LEAK` and `DEPTH-CHECK` QA gates.
+- **`o_award`**: full depth, low-saturation monochrome journal visual polish (`figure_style: mono_slate` defaulted), S4a HTML route selection, S6b empirical real-world grounding (`work/empirical_benchmarks.json`), S7a outline script+red-team gate, S7b figure plan HTML gate, 10–14 figures, 21–24 main pages (MCM/ICM), strict `CODE-LEAK` and `DEPTH-CHECK` QA gates.
 - `testbed`: repository regression & archival run (`ITERATION.md` / `TESTBED.md`).
 
 Each stage entry records `status`, `started_at`, `finished_at`, `inputs`,
@@ -89,14 +89,14 @@ upgrade it to `BLOCKING`.
 The canonical dependency graph is:
 
 ```text
-input -> problem_spec -> {clean_data, evidence} -> model_spec -> solved_results
-       -> validated_results -> {figures, tables, fact_sheet} -> draft_paper
-       -> humanized_paper -> reviewed_package
+input -> problem_spec -> {clean_data, evidence} -> model_routes -> model_spec -> solved_results
+       -> validated_results -> empirical_cases (WAITING_HUMAN, optional N/A)
+       -> paper_outline (script + red-team) -> figure_plan (WAITING_HUMAN)
+       -> {figures, tables, fact_sheet} -> draft_paper -> humanized_paper -> reviewed_package
 ```
 
 Data cleaning and literature work may run in parallel after `problem_spec`.
-Figure preparation and writing preparation may overlap only after validated
-results and the relevant decisions are current.
+Paper outline (`S7a_paper_outline`) MUST pass both deterministic script checks and independent red-team review BEFORE `S7_figures` planning begins; figure production MUST wait for explicit user approval of `work/figure_plan.html`.
 
 When a source artifact changes, mark all downstream derived and audit artifacts
 stale until regenerated. At minimum:
@@ -105,8 +105,12 @@ stale until regenerated. At minimum:
 |---|---|
 | `input/` or `brief.md` | data, literature, model, results, validation, figures, paper |
 | `data_clean/` or dictionary | model, results, validation, figures, paper |
+| `model_routes.json` | `model_overview.html`, model, results, validation, figures, paper |
 | `model_doc.md` or graph abstraction | code, results, validation, figures, paper |
-| `results.json` or final model | validation, figures, fact sheet, paper, package |
+| `results.json` or final model | validation, empirical_cases, outline, figure_plan, figures, fact sheet, paper, package |
+| `empirical_cases.json` | empirical_cases.html, outline, figure_plan, paper, package |
+| `paper_outline.json` | figure_plan, figures, paper, package |
+| `figure_plan.json` | figure_plan.html, figures, paper, package |
 | figures/tables | paper, package |
 | paper source | paper PDF, humanized copy, review report, package |
 

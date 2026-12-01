@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>S7b 论文图表总规划审定页 · Balancing Nighttime Utility and Ecological Integrity (Sample S7b Figure Plan)</title>
+<style>
+  :root {
+    --bg: #F5F6F8;
+    --surface: #FFFFFF;
+    --soft: #F8FAFC;
+    --ink: #1E293B;
+    --muted: #5A6778;
+    --border: #DCE2EA;
+    --primary: #1F3B5C;
+    --mid: #678AA8;
+    --pale: #E6EEF4;
+    --accent: #8F6E5D;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.58;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 22px 20px 64px; }
+  .stop-banner {
+    background: var(--primary);
+    color: #FFF;
+    border-radius: 10px;
+    padding: 13px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .stop-tag {
+    background: #E9ECEF;
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(30,41,59,0.04);
+  }
+  h1 { margin: 0 0 8px; font-size: 23px; color: var(--primary); }
+  h2 { margin: 0 0 14px; font-size: 18px; color: var(--primary); }
+  h3 { margin: 6px 0 8px; font-size: 16.5px; color: var(--ink); }
+  h4 { margin: 0 0 8px; font-size: 13.5px; color: var(--primary); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0 14px; }
+  .kpi { background: var(--soft); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
+  .kpi-num { font-size: 22px; font-weight: 800; color: var(--primary); }
+  .kpi-lbl { font-size: 12px; color: var(--muted); }
+  .swatch-bar { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 8px; }
+  @media (max-width: 780px) { .swatch-bar { grid-template-columns: repeat(4, 1fr); } .two-col { grid-template-columns: 1fr !important; } }
+  .swatch { height: 42px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; border: 1px solid rgba(0,0,0,0.06); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); color: var(--primary); font-weight: 700; }
+  .sub-id { font-size: 11px; color: var(--muted); }
+  .small-cell { font-size: 12.5px; max-width: 300px; }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #EDF1F5; color: #334155; }
+  .pill-sch { background: #EAE6F3; color: #433666; }
+  .pill-data { background: var(--pale); color: var(--primary); }
+  .fig-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    background: var(--soft);
+  }
+  .sch-card { border-left: 5px solid #4E5E8A; }
+  .data-card { border-left: 5px solid var(--primary); }
+  .fig-head { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 6px; }
+  .fig-id { background: #4E5E8A; color: #FFF; font-weight: 800; font-size: 12px; padding: 2px 8px; border-radius: 5px; }
+  .data-id { background: var(--primary); }
+  .prompt-box {
+    background: #FFFFFF;
+    border: 1px dashed var(--mid);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 10px 0 12px;
+  }
+  .prompt-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; font-size: 13px; color: var(--primary); }
+  .prompt-pre {
+    background: #1C2530;
+    color: #E8EEF4;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    margin: 0;
+  }
+  .asset-path { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .insight-box {
+    background: var(--pale);
+    border-left: 3.5px solid var(--primary);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    margin: 8px 0;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .sub-box { background: #FFF; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  .sub-box ul { margin: 4px 0 0 18px; padding: 0; }
+  .color-list { list-style: none; margin-left: 0 !important; }
+  .cdot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(0,0,0,0.15); }
+  .key-chip { background: #EDF2F7; color: var(--primary); padding: 2px 6px; border-radius: 4px; margin-right: 4px; font-size: 12px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .warn-box { background: #FEF6E7; border: 1px solid #E5C185; color: #7A470E; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; }
+  .decision-card { border: 2px solid var(--primary); }
+  .pick-row { display: grid; grid-template-columns: 90px 1fr 220px; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  select, textarea { width: 100%; padding: 7px 9px; border: 1px solid #C5CED8; border-radius: 6px; font-family: inherit; font-size: 13px; background: #FFF; }
+  .btn-primary { background: var(--primary); color: #FFF; border: none; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-secondary { background: #EDF1F5; color: var(--ink); border: 1px solid var(--border); padding: 10px 16px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .btn-mini { background: var(--primary); color: #FFF; border: none; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  pre.out-preview { background: #1B2430; color: #E6EDF3; padding: 12px 14px; border-radius: 8px; font-size: 12.5px; white-space: pre-wrap; margin-top: 12px; }
+  .toast { font-size: 13px; color: #236B52; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stop-banner">
+    <div>
+      <span class="stop-tag">S7b · WAITING_HUMAN 图表规划审核停顿</span>
+      <span style="margin-left:10px;font-weight:600">基于已通过双检的论文大纲生成全篇配图蓝图。请先审核图型、色系与 Nano Banana 提示词，批准后再开始制图。</span>
+    </div>
+    <div style="font-size:12px;opacity:.9">同色系低饱和度顶刊体系 · 离线单文件</div>
+  </div>
+
+  
+
+  <section class="card">
+    <h1>Balancing Nighttime Utility and Ecological Integrity (Sample S7b Figure Plan)</h1>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-num">7</div><div class="kpi-lbl">全篇规划总图数</div></div>
+      <div class="kpi"><div class="kpi-num">2</div><div class="kpi-lbl">概念/流程/机理/结构图</div></div>
+      <div class="kpi"><div class="kpi-num">5</div><div class="kpi-lbl">顶刊级数据图表</div></div>
+      <div class="kpi"><div class="kpi-num">5</div><div class="kpi-lbl">高级数据图型种类</div></div>
+    </div>
+    <h4>全篇锁定色系：灰蓝石板同色系（默认主力 · Nature/Science 科研风）（1A 规则：严禁高反差混色）</h4>
+    <div class="swatch-bar" id="liveSwatchBar"><div class="swatch" style="background:#1F3B5C"><span style="color:#FFF">#1F3B5C</span></div><div class="swatch" style="background:#3D6285"><span style="color:#FFF">#3D6285</span></div><div class="swatch" style="background:#678AA8"><span style="color:#FFF">#678AA8</span></div><div class="swatch" style="background:#96B1C7"><span style="color:#1F2933">#96B1C7</span></div><div class="swatch" style="background:#C4D4E2"><span style="color:#1F2933">#C4D4E2</span></div><div class="swatch" style="background:#E6EEF4"><span style="color:#1F2933">#E6EEF4</span></div><div class="swatch" style="background:#6E7781"><span style="color:#FFF">中性 #6E7781</span></div><div class="swatch" style="background:#8F6E5D"><span style="color:#FFF">克制点缀 #8F6E5D</span></div></div>
+  </section>
+
+  <section class="card">
+    <h2>一、论文大纲 → 图表落位全景映射</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>图号 / 槽位</th><th>论文大纲章节</th><th>轨道</th><th>高级图型</th><th>一句话结论题注</th><th>核心规律 / 制作链路</th></tr></thead>
+        <tbody><tr><td><strong>FIG-01</strong><div class='sub-id'>槽位 FIG-01</div></td><td>1. Introduction &amp; Problem Analysis</td><td><span class="pill pill-sch">示意/机理/流程</span></td><td><code>methodology-architecture-flowchart</code></td><td>End-to-end closed-loop workflow coupling radiative-decay risk modeling, multi-objective optimization, and municipal deployment</td><td class='small-cell'>Nano Banana 基底 + 主 Agent 覆字（4 组标注）</td></tr><tr><td><strong>FIG-02</strong><div class='sub-id'>槽位 FIG-02</div></td><td>2. Model I: Radiative-Decay Spectral Risk Field</td><td><span class="pill pill-sch">示意/机理/流程</span></td><td><code>physical-mechanism-diagram</code></td><td>Cross-boundary urban skyglow scattering and blue-spectrum circadian suppression mechanism</td><td class='small-cell'>Nano Banana 基底 + 主 Agent 覆字（4 组标注）</td></tr><tr><td><strong>FIG-03</strong><div class='sub-id'>槽位 FIG-03</div></td><td>2. Model I: Radiative-Decay Spectral Risk Field</td><td><span class="pill pill-data">顶刊数据图</span></td><td><code>morandi-ridgeline</code></td><td>Posterior light-pollution risk density shifts sharply across the urban-suburban transition boundary</td><td class='small-cell'>揭示四类区域风险分布并非单峰对称，而是在郊区—城市过渡带出现明显双峰跃变与长右尾。</td></tr><tr><td><strong>FIG-04</strong><div class='sub-id'>槽位 FIG-04</div></td><td>3. Model II: Multi-Objective Intervention</td><td><span class="pill pill-data">顶刊数据图</span></td><td><code>morandi-3d-surface-proj</code></td><td>Joint cost-spectrum response surface reveals a distinct Pareto knee beyond which marginal ecological gains flatten</td><td class='small-cell'>呈现改造预算与色温下调比例对生态风险的非线性边际递减曲面，精确定位收益斜率骤降的膝点坐标。</td></tr><tr><td><strong>FIG-05</strong><div class='sub-id'>槽位 FIG-05</div></td><td>3. Model II: Multi-Objective Intervention</td><td><span class="pill pill-data">顶刊数据图</span></td><td><code>morandi-sankey-flow</code></td><td>Spectral shielding captures over half of total ecological risk reduction while consuming less than a third of municipal budget</td><td class='small-cell'>量化三项政策资金投入到四类区域生态减排量的结构性杠杆差异（屏蔽灯具 + 低色温改造贡献最高单位投入收益）。</td></tr><tr><td><strong>FIG-06</strong><div class='sub-id'>槽位 FIG-06</div></td><td>4. Validation &amp; Policy Deployment</td><td><span class="pill pill-data">顶刊数据图</span></td><td><code>morandi-dumbbell</code></td><td>Targeted spectral-spatial intervention outperforms uniform dimming across all four land-use zones</td><td class='small-cell'>用配对哑铃对比一刀切基线与推荐膝点方案的风险降幅，直观证明结构性增益在生态敏感郊区最大。</td></tr><tr><td><strong>FIG-07</strong><div class='sub-id'>槽位 FIG-07</div></td><td>4. Validation &amp; Policy Deployment</td><td><span class="pill pill-data">顶刊数据图</span></td><td><code>paired-raincloud</code></td><td>Policy ranking remains invariant across ±20% attenuation perturbations well outside the Monte Carlo noise floor</td><td class='small-cell'>联合展示半小提琴分布、原始抽样抖动点与均值轨迹，清晰分离真实参数敏感效应与蒙特卡洛抽样噪声地板。</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>二、轨道 1：概念 / 流程 / 机理 / 结构图（Nano Banana 零文字基底 + 主 Agent 覆字）</h2>
+    <p class="muted">先复制下方零文字提示词交给绘图模型生成干净基底图并存至目标路径，主智能体将自动去背/清杂并覆盖出版级文字、箭头与数学公式。</p>
+    
+        <div class="fig-card sch-card">
+          <div class="fig-head">
+            <span class="fig-id">FIG-01</span>
+            <span class="pill pill-sch">Nano Banana 基底 + 主 Agent 覆字</span>
+            <span class="pill">落位：1. Introduction &amp; Problem Analysis</span>
+            <span class="pill">宽度：165 mm</span>
+          </div>
+          <h3>End-to-end closed-loop workflow coupling radiative-decay risk modeling, multi-objective optimization, and municipal deployment</h3>
+          <p class="muted"><b>图型定位：</b><code>methodology-architecture-flowchart</code></p>
+          
+            <div class="prompt-box">
+              <div class="prompt-head">
+                <strong>Nano Banana / 外部生图零文字提示词（纯白底 · 同色系低饱和 · 禁任何文字）</strong>
+                <button class="btn-mini" onclick="copyTextById('nb-prompt-0', this)">📋 一键复制提示词</button>
+              </div>
+              <pre class="prompt-pre" id="nb-prompt-0">Minimalist scientific journal architectural illustration on a pure solid white background (#FFFFFF), four clean isometric frosted glass modular stages connected horizontally from left to right: (1) satellite night-light city grid block, (2) optical light-cone scattering prism, (3) smooth 3D trade-off frontier surface pedestal, (4) municipal streetlight control hub. Monochromatic muted slate-blue palette (#1F3B5C, #678AA8, #C4D4E2) with soft studio ambient occlusion, generous clean white margin above and below each stage for vector callouts. STRICT NEGATIVE: zero text, no letters, no numbers, no labels, no legends, no watermarks, no neon colors.</pre>
+              <div class="asset-path">请将生成好的无文字基底图保存至：<code>work/figures/assets/base_fig01.png</code>，主 Agent 将据此去背/清杂并覆盖出版级文字与公式。</div>
+            </div>
+            
+          <div class="two-col">
+            <div class="sub-box">
+              <h4>主智能体后期覆盖文字 / 数学公式清单</h4>
+              <ul><li>Stage I: VIIRS &amp; Land-Use Proxy Input (I_j, λ_j)</li><li>Stage II: Radiative-Decay Spectral Risk Field R(x)</li><li>Stage III: ε-Constraint Pareto Frontier (Z_eco, Z_cost, Z_safe)</li><li>Stage IV: Zero-Formula Municipal Action Lookup Table</li></ul>
+            </div>
+            <div class="sub-box">
+              <h4>跳过外部生图时的保底方案（Fallback）</h4>
+              <p>若跳过 Nano Banana，直接用 render_html_figure.py 纯 HTML/SVG 四阶卡片 + 贝塞尔矢量箭头与公式渲染。</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="fig-card sch-card">
+          <div class="fig-head">
+            <span class="fig-id">FIG-02</span>
+            <span class="pill pill-sch">Nano Banana 基底 + 主 Agent 覆字</span>
+            <span class="pill">落位：2. Model I: Radiative-Decay Spectral Risk Field</span>
+            <span class="pill">宽度：160 mm</span>
+          </div>
+          <h3>Cross-boundary urban skyglow scattering and blue-spectrum circadian suppression mechanism</h3>
+          <p class="muted"><b>图型定位：</b><code>physical-mechanism-diagram</code></p>
+          
+            <div class="prompt-box">
+              <div class="prompt-head">
+                <strong>Nano Banana / 外部生图零文字提示词（纯白底 · 同色系低饱和 · 禁任何文字）</strong>
+                <button class="btn-mini" onclick="copyTextById('nb-prompt-1', this)">📋 一键复制提示词</button>
+              </div>
+              <pre class="prompt-pre" id="nb-prompt-1">Clean Nature-style scientific cross-section schematic on pure white background (#FFFFFF), showing left urban skyline streetlights emitting upward light dome scattering across atmosphere toward a right protected forest reserve with migratory birds and nocturnal wildlife silhouettes. Cohesive low-saturation slate-blue tonal gradient (#1F3B5C to #C4D4E2) with subtle neutral warm-grey terrain (#6E7781), flat-vector meets soft shaded academic diagram style, generous empty sky bands for equations and arrows. STRICT NEGATIVE: no text, no words, no numbers, no symbols, no arrows, no captions, no high-contrast rainbow colors.</pre>
+              <div class="asset-path">请将生成好的无文字基底图保存至：<code>work/figures/assets/base_fig02.png</code>，主 Agent 将据此去背/清杂并覆盖出版级文字与公式。</div>
+            </div>
+            
+          <div class="two-col">
+            <div class="sub-box">
+              <h4>主智能体后期覆盖文字 / 数学公式清单</h4>
+              <ul><li>Urban Core Emission I_j (High CCT Blue Fraction)</li><li>Atmospheric Scattering Decay (1 + d/d_0)^{-α}</li><li>Protected Reserve Spillover Boundary d_crit</li><li>Circadian Spectral Weighting w(λ)</li></ul>
+            </div>
+            <div class="sub-box">
+              <h4>跳过外部生图时的保底方案（Fallback）</h4>
+              <p>若跳过 Nano Banana，使用 matplotlib + SVG 分层剖面矢量机理图并通过 svg_audit.py。</p>
+            </div>
+          </div>
+        </div>
+        
+  </section>
+
+  <section class="card">
+    <h2>三、轨道 2：顶刊级数据图表规划（数学规律显性化 + 同色系低饱和美学）</h2>
+    
+        <div class="fig-card data-card">
+          <div class="fig-head">
+            <span class="fig-id data-id">FIG-03</span>
+            <span class="pill pill-data">morandi-ridgeline</span>
+            <span class="pill">模板：morandi-ridgeline</span>
+            <span class="pill">落位：2. Model I: Radiative-Decay Spectral Risk Field</span>
+          </div>
+          <h3>Posterior light-pollution risk density shifts sharply across the urban-suburban transition boundary</h3>
+          <div class="insight-box">
+            <strong>核心数学规律与关键变化点：</strong>揭示四类区域风险分布并非单峰对称，而是在郊区—城市过渡带出现明显双峰跃变与长右尾。
+          </div>
+          <p><b>图面规律高亮与视觉标注设计：</b>每层山脊叠加中位数垂直细线、生态警戒阈值虚线（R_crit=0.55）及跃变幅度直接注释。</p>
+          <div class="two-col">
+            <div class="sub-box">
+              <h4>同色系低饱和配色映射（明度 + 线型通道冗余）</h4>
+              <ul class="color-list"><li><span class="cdot" style="background:#1F3B5C"></span><b>Urban Core</b>：#1F3B5C (深石板蓝 · 高风险)</li><li><span class="cdot" style="background:#3D6285"></span><b>Suburban</b>：#3D6285 (中深灰蓝)</li><li><span class="cdot" style="background:#678AA8"></span><b>Rural</b>：#678AA8 (柔灰蓝)</li><li><span class="cdot" style="background:#96B1C7"></span><b>Protected</b>：#96B1C7 (浅雾蓝)</li><li><span class="cdot" style="background:#8F6E5D"></span><b>Threshold Line</b>：#8F6E5D (克制暖灰虚线)</li></ul>
+            </div>
+            <div class="sub-box">
+              <h4>数据源单源绑定（results.json）</h4>
+              <p><code class="key-chip">Q1.risk_index_urban</code> <code class="key-chip">Q1.risk_index_protected</code></p>
+              <p class="muted">预期幅宽：160 mm · 必过 <code>validate_figure_src</code> + <code>layout_qa</code> + <code>figure_qa harmony/access</code></p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="fig-card data-card">
+          <div class="fig-head">
+            <span class="fig-id data-id">FIG-04</span>
+            <span class="pill pill-data">morandi-3d-surface-proj</span>
+            <span class="pill">模板：morandi-3d-surface-proj</span>
+            <span class="pill">落位：3. Model II: Multi-Objective Intervention</span>
+          </div>
+          <h3>Joint cost-spectrum response surface reveals a distinct Pareto knee beyond which marginal ecological gains flatten</h3>
+          <div class="insight-box">
+            <strong>核心数学规律与关键变化点：</strong>呈现改造预算与色温下调比例对生态风险的非线性边际递减曲面，精确定位收益斜率骤降的膝点坐标。
+          </div>
+          <p><b>图面规律高亮与视觉标注设计：</b>底面投影等高线 + 膝点处白色光晕标记与垂直投影引线 + 边际弹性转折区间标注。</p>
+          <div class="two-col">
+            <div class="sub-box">
+              <h4>同色系低饱和配色映射（明度 + 线型通道冗余）</h4>
+              <ul class="color-list"><li><span class="cdot" style="background:#E6EEF4"></span><b>Surface Ramp</b>：#E6EEF4 -&gt; #678AA8 -&gt; #1F3B5C (单色系连续色带)</li><li><span class="cdot" style="background:#8F6E5D"></span><b>Knee Highlight</b>：#8F6E5D (唯一克制点缀锚点)</li></ul>
+            </div>
+            <div class="sub-box">
+              <h4>数据源单源绑定（results.json）</h4>
+              <p><code class="key-chip">Q2.pareto_knee_cost</code> <code class="key-chip">Q2.eco_reduction_pct</code></p>
+              <p class="muted">预期幅宽：160 mm · 必过 <code>validate_figure_src</code> + <code>layout_qa</code> + <code>figure_qa harmony/access</code></p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="fig-card data-card">
+          <div class="fig-head">
+            <span class="fig-id data-id">FIG-05</span>
+            <span class="pill pill-data">morandi-sankey-flow</span>
+            <span class="pill">模板：morandi-sankey-flow</span>
+            <span class="pill">落位：3. Model II: Multi-Objective Intervention</span>
+          </div>
+          <h3>Spectral shielding captures over half of total ecological risk reduction while consuming less than a third of municipal budget</h3>
+          <div class="insight-box">
+            <strong>核心数学规律与关键变化点：</strong>量化三项政策资金投入到四类区域生态减排量的结构性杠杆差异（屏蔽灯具 + 低色温改造贡献最高单位投入收益）。
+          </div>
+          <p><b>图面规律高亮与视觉标注设计：</b>按杠杆效率深浅编码流带透明度，高亮占比最大主干流并标注百分比。</p>
+          <div class="two-col">
+            <div class="sub-box">
+              <h4>同色系低饱和配色映射（明度 + 线型通道冗余）</h4>
+              <ul class="color-list"><li><span class="cdot" style="background:#1F3B5C"></span><b>Shielding</b>：#1F3B5C</li><li><span class="cdot" style="background:#3D6285"></span><b>Warm Spectrum</b>：#3D6285</li><li><span class="cdot" style="background:#678AA8"></span><b>Curfew Dimming</b>：#678AA8</li><li><span class="cdot" style="background:#96B1C7"></span><b>Flow Ribbons</b>：#96B1C7 (半透明同色带)</li></ul>
+            </div>
+            <div class="sub-box">
+              <h4>数据源单源绑定（results.json）</h4>
+              <p><code class="key-chip">Q2.eco_reduction_pct</code></p>
+              <p class="muted">预期幅宽：160 mm · 必过 <code>validate_figure_src</code> + <code>layout_qa</code> + <code>figure_qa harmony/access</code></p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="fig-card data-card">
+          <div class="fig-head">
+            <span class="fig-id data-id">FIG-06</span>
+            <span class="pill pill-data">morandi-dumbbell</span>
+            <span class="pill">模板：morandi-dumbbell</span>
+            <span class="pill">落位：4. Validation &amp; Policy Deployment</span>
+          </div>
+          <h3>Targeted spectral-spatial intervention outperforms uniform dimming across all four land-use zones</h3>
+          <div class="insight-box">
+            <strong>核心数学规律与关键变化点：</strong>用配对哑铃对比一刀切基线与推荐膝点方案的风险降幅，直观证明结构性增益在生态敏感郊区最大。
+          </div>
+          <p><b>图面规律高亮与视觉标注设计：</b>空心灰蓝基线点 → 实心深石板蓝推荐点 + 连接矢量线段与右侧增益百分比徽章。</p>
+          <div class="two-col">
+            <div class="sub-box">
+              <h4>同色系低饱和配色映射（明度 + 线型通道冗余）</h4>
+              <ul class="color-list"><li><span class="cdot" style="background:#96B1C7"></span><b>Uniform Baseline</b>：#96B1C7 (浅灰蓝空心点)</li><li><span class="cdot" style="background:#1F3B5C"></span><b>Proposed Knee</b>：#1F3B5C (深石板蓝实心点)</li><li><span class="cdot" style="background:#678AA8"></span><b>Connector</b>：#678AA8</li></ul>
+            </div>
+            <div class="sub-box">
+              <h4>数据源单源绑定（results.json）</h4>
+              <p><code class="key-chip">validation.baseline_gain_pct</code></p>
+              <p class="muted">预期幅宽：150 mm · 必过 <code>validate_figure_src</code> + <code>layout_qa</code> + <code>figure_qa harmony/access</code></p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="fig-card data-card">
+          <div class="fig-head">
+            <span class="fig-id data-id">FIG-07</span>
+            <span class="pill pill-data">paired-raincloud</span>
+            <span class="pill">模板：paired-raincloud</span>
+            <span class="pill">落位：4. Validation &amp; Policy Deployment</span>
+          </div>
+          <h3>Policy ranking remains invariant across ±20% attenuation perturbations well outside the Monte Carlo noise floor</h3>
+          <div class="insight-box">
+            <strong>核心数学规律与关键变化点：</strong>联合展示半小提琴分布、原始抽样抖动点与均值轨迹，清晰分离真实参数敏感效应与蒙特卡洛抽样噪声地板。
+          </div>
+          <p><b>图面规律高亮与视觉标注设计：</b>阴影带标示蒙特卡洛噪声地板（±1.4%），配对均值折线加白色外光晕与虚线区分场景。</p>
+          <div class="two-col">
+            <div class="sub-box">
+              <h4>同色系低饱和配色映射（明度 + 线型通道冗余）</h4>
+              <ul class="color-list"><li><span class="cdot" style="background:#1F3B5C"></span><b>Nominal</b>：#1F3B5C</li><li><span class="cdot" style="background:#678AA8"></span><b>Perturbed Low</b>：#678AA8</li><li><span class="cdot" style="background:#96B1C7"></span><b>Perturbed High</b>：#96B1C7</li><li><span class="cdot" style="background:#6E7781"></span><b>Noise Floor</b>：#6E7781 (中性浅灰阴影)</li></ul>
+            </div>
+            <div class="sub-box">
+              <h4>数据源单源绑定（results.json）</h4>
+              <p><code class="key-chip">validation.noise_floor_pct</code></p>
+              <p class="muted">预期幅宽：160 mm · 必过 <code>validate_figure_src</code> + <code>layout_qa</code> + <code>figure_qa harmony/access</code></p>
+            </div>
+          </div>
+        </div>
+        
+  </section>
+
+  <section class="card decision-card">
+    <h2>四、人工批准与微调回传工作台</h2>
+    <div style="margin-bottom:12px">
+      <label style="font-size:13.5px;font-weight:700">确认或切换全篇同色系低饱和色板：</label>
+      <select id="familySelect" onchange="onFamilyChange()" style="margin-top:5px"></select>
+    </div>
+    <div style="margin-bottom:12px">
+      <label style="font-size:13.5px;font-weight:700">逐图审核状态：</label>
+      <div id="perFigList" style="margin-top:6px"></div>
+    </div>
+    <div style="margin-bottom:12px">
+      <label style="font-size:13.5px;font-weight:700">补充修改意见（例如某张图换图型、增删某张图、或你已完成哪些 Nano Banana 基底图）：</label>
+      <textarea id="planNotes" rows="3" placeholder="例如：同意整体规划；FIG-01 和 FIG-02 我先用 Nano Banana 画完放到 work/figures/assets/ 再通知你覆字，数据图先按 mono_slate 跑起来……" oninput="renderDecision()"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="copyDecision()">📋 一键复制审核批准给 Agent</button>
+      <button class="btn-secondary" onclick="downloadJson()">⬇ 导出 figure_plan_decision.json</button>
+      <span class="toast" id="toastMsg"></span>
+    </div>
+    <pre class="out-preview" id="decisionPreview"></pre>
+  </section>
+</div>
+
+<script>
+const CFG = {"default_family": "mono_slate", "families": {"mono_slate": {"name": "灰蓝石板同色系（默认主力 · Nature/Science 科研风）", "ramp": ["#1F3B5C", "#3D6285", "#678AA8", "#96B1C7", "#C4D4E2", "#E6EEF4"], "neutral": "#6E7781", "accent": "#8F6E5D"}, "mono_sage": {"name": "青黛鼠尾草同色系（生态/环境/生命科学风）", "ramp": ["#1E4D45", "#3C7268", "#64968C", "#92B8B0", "#C1D8D3", "#E4EFEC"], "neutral": "#6C7674", "accent": "#8D775C"}, "mono_indigo": {"name": "烟紫靛青同色系（算法/网络/复杂系统风）", "ramp": ["#2C3A66", "#4E5E8A", "#7785AC", "#A3AECB", "#CDD4E5", "#E9ECF4"], "neutral": "#727684", "accent": "#8A6D7E"}, "mono_sand": {"name": "暖岩陶灰同色系（人文/政策/地质材料风）", "ramp": ["#5A4232", "#7E624F", "#A38875", "#C4B0A2", "#DFD3CA", "#F1EBE6"], "neutral": "#7C7570", "accent": "#5B6E7A"}}, "figures": [{"fig_id": "FIG-01", "kind": "schematic", "route": "nano_banana_overlay", "chart_type": "methodology-architecture-flowchart", "title": "End-to-end closed-loop workflow coupling radiative-decay risk modeling, multi-objective optimization, and municipal deployment"}, {"fig_id": "FIG-02", "kind": "schematic", "route": "nano_banana_overlay", "chart_type": "physical-mechanism-diagram", "title": "Cross-boundary urban skyglow scattering and blue-spectrum circadian suppression mechanism"}, {"fig_id": "FIG-03", "kind": "data_chart", "route": "template_reuse", "chart_type": "morandi-ridgeline", "title": "Posterior light-pollution risk density shifts sharply across the urban-suburban transition boundary"}, {"fig_id": "FIG-04", "kind": "data_chart", "route": "template_reuse", "chart_type": "morandi-3d-surface-proj", "title": "Joint cost-spectrum response surface reveals a distinct Pareto knee beyond which marginal ecological gains flatten"}, {"fig_id": "FIG-05", "kind": "data_chart", "route": "template_reuse", "chart_type": "morandi-sankey-flow", "title": "Spectral shielding captures over half of total ecological risk reduction while consuming less than a third of municipal budget"}, {"fig_id": "FIG-06", "kind": "data_chart", "route": "template_reuse", "chart_type": "morandi-dumbbell", "title": "Targeted spectral-spatial intervention outperforms uniform dimming across all four land-use zones"}, {"fig_id": "FIG-07", "kind": "data_chart", "route": "template_reuse", "chart_type": "paired-raincloud", "title": "Policy ranking remains invariant across ±20% attenuation perturbations well outside the Monte Carlo noise floor"}]};
+
+function init() {
+  const fsel = document.getElementById('familySelect');
+  Object.entries(CFG.families).forEach(([k, v]) => {
+    const opt = document.createElement('option');
+    opt.value = k;
+    opt.textContent = `${k} — ${v.name}`;
+    if (k === CFG.default_family) opt.selected = true;
+    fsel.appendChild(opt);
+  });
+  const list = document.getElementById('perFigList');
+  CFG.figures.forEach(f => {
+    const row = document.createElement('div');
+    row.className = 'pick-row';
+    const extraOpt = f.kind === 'schematic'
+      ? '<option value="fallback_svg">改走纯 HTML/SVG 矢量（跳过 Nano Banana）</option>'
+      : '<option value="change_type">保留槽位，要求更换高级图型</option>';
+    row.innerHTML = `
+      <strong>${f.fig_id}</strong>
+      <div><div>${f.title}</div><div class="muted">${f.chart_type}</div></div>
+      <select class="fig-act" data-fid="${f.fig_id}" onchange="renderDecision()">
+        <option value="approve" selected>✅ 批准按规划制作</option>
+        ${extraOpt}
+        <option value="revise">✏ 需按备注修改</option>
+        <option value="drop">✖ 删除此图</option>
+      </select>`;
+    list.appendChild(row);
+  });
+  renderDecision();
+}
+
+function onFamilyChange() {
+  const k = document.getElementById('familySelect').value;
+  const f = CFG.families[k];
+  if (f) {
+    let html = f.ramp.map((c, i) => `<div class="swatch" style="background:${c}"><span style="color:${i < 3 ? '#FFF' : '#1F2933'}">${c}</span></div>`).join('');
+    html += `<div class="swatch" style="background:${f.neutral}"><span style="color:#FFF">中性 ${f.neutral}</span></div>`;
+    html += `<div class="swatch" style="background:${f.accent}"><span style="color:#FFF">克制点缀 ${f.accent}</span></div>`;
+    document.getElementById('liveSwatchBar').innerHTML = html;
+  }
+  renderDecision();
+}
+
+function buildDecision() {
+  const family = document.getElementById('familySelect').value;
+  const notes = document.getElementById('planNotes').value.trim();
+  const actions = {};
+  document.querySelectorAll('.fig-act').forEach(s => { actions[s.dataset.fid] = s.value; });
+  const anyRevise = Object.values(actions).some(v => v === 'revise' || v === 'change_type');
+  return {
+    gate: "S7b_figure_plan_approval",
+    status: anyRevise ? "confirmed_with_edits" : "confirmed",
+    color_family: family,
+    figure_actions: actions,
+    notes: notes
+  };
+}
+
+function renderDecision() {
+  const d = buildDecision();
+  const lines = [
+    "[S7b_FIGURE_PLAN_DECISION]",
+    `决定：${d.status === "confirmed" ? "批准图表总规划，允许进入 S7c 制图" : "有条件批准，请按逐图意见微调后进入 S7c"}`,
+    `锁定全篇同色系低饱和色板：${d.color_family}`
+  ];
+  const nonDefault = Object.entries(d.figure_actions).filter(([, v]) => v !== 'approve');
+  if (nonDefault.length) {
+    lines.push("逐图调整：" + nonDefault.map(([k, v]) => `${k}=${v}`).join("；"));
+  } else {
+    lines.push("逐图状态：全部批准按规划制作");
+  }
+  if (d.notes) lines.push("审阅备注：" + d.notes);
+  lines.push("请据此更新 work/run_manifest.yaml（S7b_figure_plan_approval）并进入 S7c 双轨制图。");
+  document.getElementById('decisionPreview').textContent = lines.join("\n");
+}
+
+function copyTextById(id, btn) {
+  const txt = document.getElementById(id).textContent;
+  const done = () => { const old = btn.textContent; btn.textContent = "已复制 ✓"; setTimeout(() => btn.textContent = old, 2200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => { fallbackCopy(txt); done(); });
+  } else { fallbackCopy(txt); done(); }
+}
+
+function copyDecision() {
+  const txt = document.getElementById('decisionPreview').textContent;
+  const toast = document.getElementById('toastMsg');
+  const ok = () => { toast.textContent = "已复制决策指令，粘贴回复 Agent 即可！"; setTimeout(() => toast.textContent = "", 3200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(ok).catch(() => { fallbackCopy(txt); ok(); });
+  } else { fallbackCopy(txt); ok(); }
+}
+
+function fallbackCopy(txt) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+}
+
+function downloadJson() {
+  const blob = new Blob([JSON.stringify(buildDecision(), null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = "figure_plan_decision.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+init();
+</script>
+</body>
+</html>

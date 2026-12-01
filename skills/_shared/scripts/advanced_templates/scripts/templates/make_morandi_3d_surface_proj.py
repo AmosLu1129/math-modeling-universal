@@ -46,7 +46,7 @@ def _try_import_plot_style():
 def configure_style(cmap_name: str = "morandi_seq"):
     ps = _try_import_plot_style()
     if ps is not None:
-        ps.apply("morandi_journal")
+        ps.apply(os.environ.get("MATHFIG_THEME", "mono_slate"))
         mpl.rcParams["figure.autolayout"] = False
         return ps.get_cmap(cmap_name), ps
 

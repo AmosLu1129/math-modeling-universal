@@ -572,8 +572,49 @@ def self_test() -> int:
         assert crit6 == {"Q1.delta_coef"}, f"Unused Q1.delta_coef must stay missing, got {crit6}"
         assert rep6["matched"] == 4, rep6
 
-    print("[SELF-TEST] PASS 6/6")
+        # 7. Sidecar empirical_benchmarks.json prevents false-positive --check-fabricated hits without mutating results.json
+        emp_path = root / "empirical_benchmarks.json"
+        emp_path.write_text(
+            json.dumps({
+                "status": "confirmed",
+                "approved_cases": {
+                    "CASE-01": {"real_numeric": 40.5, "real_value": "40.5%"},
+                },
+            }),
+            encoding="utf-8",
+        )
+        emp_extra = load_extra_checklist(emp_path)
+        bad_without = find_untraceable("Real-world reduction reached 40.5%.", rep6["checklist"], 1e-3, percent=True)
+        bad_with = find_untraceable("Real-world reduction reached 40.5%.", rep6["checklist"] + emp_extra, 1e-3, percent=True)
+        assert any(lit == "40.5" for lit, _ in bad_without) and not bad_with, (bad_without, bad_with)
+
+    print("[SELF-TEST] PASS 7/7")
     return 0
+
+
+def load_extra_checklist(extra_path: Path | None) -> list[tuple[str, float]]:
+    """读取 S6b 下游 empirical_benchmarks.json 中的实测数值，仅用于反向核对白名单（防误报幻觉数字）。"""
+    if extra_path is None or not extra_path.is_file():
+        return []
+    try:
+        obj = json.loads(extra_path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return []
+    if not isinstance(obj, dict) or obj.get("status") == "waived":
+        return []
+    out: list[tuple[str, float]] = []
+    cases = obj.get("approved_cases") if isinstance(obj.get("approved_cases"), dict) else obj
+    for k, v in flatten(cases, prefix="empirical_benchmarks"):
+        out.append((k, v))
+    # 也提取 real_value 字符串里的显式小数/百分比数字
+    if isinstance(cases, dict):
+        for cid, entry in cases.items():
+            if isinstance(entry, dict):
+                for field in ("real_value", "relative_deviation"):
+                    txt = str(entry.get(field) or "")
+                    for num in extract_numbers(txt):
+                        out.append((f"empirical_benchmarks.{cid}.{field}", num))
+    return out
 
 
 def main() -> int:
@@ -588,6 +629,8 @@ def main() -> int:
                         help="同时尝试 value、value*100、value/100 的匹配（兼容百分比表述）")
     parser.add_argument("--check-fabricated", action="store_true",
                         help="反向核对：列出论文里带小数、但在 results.json 中找不到出处的数字")
+    parser.add_argument("--extra-results", default="",
+                        help="可选：额外实证基准 JSON（默认自动读取 results.json 同目录 empirical_benchmarks.json 供反向核对）")
     parser.add_argument("--ignore-patterns", action="append", default=[],
                         help="可重复或逗号分隔 fnmatch 通配符，匹配路径将从正向核对中忽略")
     parser.add_argument("--key-metrics", default="",
@@ -619,7 +662,9 @@ def main() -> int:
     if args.check_fabricated:
         raw = normalize_text(collect_paper_text(paper_path))
         cleaned = clean_paper_text(raw, strip_tex_comments=False)
-        bad = find_untraceable(cleaned, rep["checklist"], args.tolerance, args.percent)
+        extra_p = Path(args.extra_results) if args.extra_results else (results_path.parent / "empirical_benchmarks.json")
+        extra_cl = load_extra_checklist(extra_p if extra_p.is_file() else None)
+        bad = find_untraceable(cleaned, rep["checklist"] + extra_cl, args.tolerance, args.percent)
         print(f"\n反向核对：论文中带小数且无出处的数字 {len(bad)} 个"
               f"（差值/比值/单位换算等合法派生量也会入选，需逐条人工确认）：")
         seen = set()

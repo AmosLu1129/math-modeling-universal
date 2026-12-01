@@ -1,7 +1,7 @@
 {
   "name": "math-modeling",
-  "version": "4.2.0",
-  "description": "End-to-end mathematical modeling workflow (problem integrity gate, data prep, Crossref lit review, model-first SOP, reproducible solving, validation, 300-dpi figures, LaTeX/Typst writing, humanization invariance, and pre-submission QA).",
+  "version": "4.6.0",
+  "description": "End-to-end mathematical modeling workflow v4.6.0 (problem integrity gate, data prep, Crossref & award-paper lit review, S4a HTML route divergence & S4b formulation, reproducible solving, physical common-sense validation & S6b empirical calibration loop, S7a outline double-gate, S7b figure plan HTML gate & mono_slate figures, LaTeX/Typst writing, humanization invariance, and O-award QA).",
   "author": {
     "name": "Math Modeling Workflow Team"
   },

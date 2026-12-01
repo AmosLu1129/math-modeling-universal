@@ -26,11 +26,11 @@ class ModelSpec:
 
 
 MODEL_SPECS = [
-    ModelSpec("LR", 0.889, 0.026, "#2d214c", 0.16, 0.030),
-    ModelSpec("RF", 0.906, 0.029, "#8f3032", 0.13, 0.026),
-    ModelSpec("XGBoost", 0.895, 0.032, "#c47b4b", 0.14, 0.030),
-    ModelSpec("LightGBM", 0.902, 0.039, "#3c8849", 0.15, 0.035),
-    ModelSpec("SVM", 0.861, 0.043, "#242585", 0.16, 0.042),
+    ModelSpec("LR", 0.889, 0.026, "#1F3B5C", 0.16, 0.030),
+    ModelSpec("RF", 0.906, 0.029, "#3D6285", 0.13, 0.026),
+    ModelSpec("XGBoost", 0.895, 0.032, "#678AA8", 0.14, 0.030),
+    ModelSpec("LightGBM", 0.902, 0.039, "#96B1C7", 0.15, 0.035),
+    ModelSpec("SVM", 0.861, 0.043, "#6E7781", 0.16, 0.042),
 ]
 
 

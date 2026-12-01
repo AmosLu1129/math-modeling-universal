@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>S6b 现实相似案例实证对照审核页 · Balancing Nighttime Utility and Ecological Integrity (Sample S6b Empirical Cases)</title>
+<style>
+  :root {
+    --bg: #F5F6F8;
+    --surface: #FFFFFF;
+    --soft: #F8FAFC;
+    --ink: #1E293B;
+    --muted: #5A6778;
+    --border: #DCE2EA;
+    --primary: #1F3B5C;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.58; }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 22px 20px 64px; }
+  .stop-banner { background: var(--primary); color: #FFF; border-radius: 10px; padding: 13px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .stop-tag { background: #E9ECEF; color: var(--primary); font-weight: 800; font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(30,41,59,0.04); }
+  h1 { margin: 0 0 8px; font-size: 22px; color: var(--primary); }
+  h2 { margin: 0 0 14px; font-size: 18px; color: var(--primary); }
+  h4 { margin: 0 0 6px; font-size: 13.5px; color: var(--primary); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+  .kpi { background: var(--soft); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
+  .kpi-num { font-size: 21px; font-weight: 800; color: var(--primary); }
+  .kpi-lbl { font-size: 12px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); color: var(--primary); font-weight: 700; }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #EDF1F5; color: #334155; }
+  .chart-pill { background: #E6EEF4; color: #1F3B5C; }
+  .case-card { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  .case-head { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 10px; }
+  .cid { color: #FFF; font-weight: 800; font-size: 12px; padding: 2px 8px; border-radius: 5px; }
+  .src-link { margin-left: auto; font-size: 12.5px; color: var(--primary); text-decoration: none; font-weight: 700; }
+  .compare-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; background: #FFF; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+  .compare-strip .lbl { font-size: 11.5px; color: var(--muted); }
+  .compare-strip .val { font-size: 14px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  @media (max-width: 780px) { .two-col { grid-template-columns: 1fr; } }
+  .sub-box { background: #FFF; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  .sub-box p { margin: 0; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .warn-box { background: #FEF6E7; border: 1px solid #E5C185; color: #7A470E; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; }
+  .decision-card { border: 2px solid var(--primary); }
+  .pick-row { display: grid; grid-template-columns: 95px 1fr 250px; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  select, textarea { width: 100%; padding: 7px 9px; border: 1px solid #C5CED8; border-radius: 6px; font-family: inherit; font-size: 13px; background: #FFF; }
+  .btn-primary { background: var(--primary); color: #FFF; border: none; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-secondary { background: #EDF1F5; color: var(--ink); border: 1px solid var(--border); padding: 10px 16px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  pre.out-preview { background: #1B2430; color: #E6EDF3; padding: 12px 14px; border-radius: 8px; font-size: 12.5px; white-space: pre-wrap; margin-top: 12px; }
+  .toast { font-size: 13px; color: #236B52; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stop-banner">
+    <div>
+      <span class="stop-tag">S6b · WAITING_HUMAN 现实案例筛选停顿</span>
+      <span style="margin-left:10px;font-weight:600">请核验候选现实案例的来源真实性、口径可比性与偏差归因，勾选要写入论文大纲与终稿的案例后回传 Agent。</span>
+    </div>
+    <div style="font-size:12px;opacity:.9">防幻觉 · 防时间穿越 · 反樱桃采摘</div>
+  </div>
+
+  
+
+  <section class="card">
+    <h1>Balancing Nighttime Utility and Ecological Integrity (Sample S6b Empirical Cases)</h1>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-num">3</div><div class="kpi-lbl">候选现实案例总数</div></div>
+      <div class="kpi"><div class="kpi-num">1 / 1</div><div class="kpi-lbl">L3 定量 / L2 量级印证</div></div>
+      <div class="kpi"><div class="kpi-num">1</div><div class="kpi-lbl">L1 偏差与边界对照例</div></div>
+      <div class="kpi"><div class="kpi-num">≤ 2026</div><div class="kpi-lbl">赛题年份时间线红线</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>一、模型结果 vs. 现实相似案例全景对照表</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>编号</th><th>现实案例</th><th>实证层级</th><th>年份</th><th>模型输出</th><th>现实实测</th><th>偏差</th><th>拟入大纲章节</th></tr></thead>
+        <tbody><tr><td><strong>CASE-01</strong></td><td><strong>Tucson, Arizona LED Shielding &amp; Dimming Retrofit</strong><div class='muted'>美国亚利桑那州图森市（市政全屏蔽+色温改造）</div></td><td><span class='pill' style='background:#E4EFEC;color:#1E4D45'>L3 · 定量数值对账</span></td><td>2018</td><td><code>Q2.eco_reduction_pct</code><div>41.5% ± 4.2%（屏蔽+低色温+分时调光综合膝点方案）</div></td><td>约 7% 全城天顶辉光降幅（对应仅路灯贡献子集约 35%–45% 溢光削减）</td><td><strong>+3.8%（路灯子集口径内高度一致）</strong></td><td>SEC-4 (Validation &amp; External Empirical Grounding)</td></tr><tr><td><strong>CASE-02</strong></td><td><strong>Flagstaff, Arizona Dark-Sky Spectral Zoning Ordinance</strong><div class='muted'>美国弗拉格斯塔夫市（国际暗夜城市分区色温管制）</div></td><td><span class='pill' style='background:#E6EEF4;color:#1F3B5C'>L2 · 量级与方向印证</span></td><td>2020</td><td><code>Q1.risk_index_protected</code><div>保护区边界风险指数 0.19（显著低于无光谱管制基准 0.44）</div></td><td>邻近天文台保持 Bortle 2–3 级暗夜，蓝光波段散射比同规模常规城市低约 55%</td><td><strong>方向与降幅量级一致（模型预测蓝光加权风险降 56.8%）</strong></td><td>SEC-4 (Validation &amp; Policy Deployment)</td></tr><tr><td><strong>CASE-03</strong></td><td><strong>Milan 2015 White-LED Streetlight Conversion (Rebound Counterexample)</strong><div class='muted'>意大利米兰市（高色温 4000K 白光 LED 改造反例）</div></td><td><span class='pill' style='background:#F5ECE6;color:#8F6E5D'>L1 · 偏差/边界对照例</span></td><td>2017</td><td><code>validation.baseline_gain_pct</code><div>纯能耗导向 LED 替换在静态假设下预测能耗降 30%，但蓝光生态风险反向上升</div></td><td>VIIRS 未检出明显降亮且人眼/生物节律蓝光散射显著反弹（+20% 以上）</td><td><strong>暴露纯亮度口径失效（反例印证模型光谱加权必要性）</strong></td><td>SEC-4 (Model Weaknesses &amp; Operating Limits)</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>二、逐案来源核验、口径换算与偏差归因详情</h2>
+    
+        <div class="case-card" style="border-left:5px solid #1E4D45">
+          <div class="case-head">
+            <span class="cid" style="background:#1E4D45">CASE-01</span>
+            <strong>Tucson, Arizona LED Shielding &amp; Dimming Retrofit</strong>
+            <span class="pill" style="background:#E4EFEC;color:#1E4D45">L3 · 定量数值对账</span>
+            <span class="pill">同行评审期刊论文 · 2018</span>
+            <span class="pill">cite_key: <code>barentine2018tucson</code></span>
+            <span class="pill chart-pill">建议入 S7b 对照图</span>
+            <a class="src-link" href="https://doi.org/10.1016/j.jqsrt.2018.02.038" target="_blank" rel="noopener">核验原始出处 ↗</a>
+          </div>
+          <div class="compare-strip">
+            <div><span class="lbl">模型输出（<code>Q2.eco_reduction_pct</code>）</span><div class="val">41.5% ± 4.2%（屏蔽+低色温+分时调光综合膝点方案）</div></div>
+            <div><span class="lbl">现实公开实测</span><div class="val">约 7% 全城天顶辉光降幅（对应仅路灯贡献子集约 35%–45% 溢光削减）</div></div>
+            <div><span class="lbl">相对偏差</span><div class="val">+3.8%（路灯子集口径内高度一致）</div></div>
+            <div><span class="lbl">拟写入大纲章节</span><div class="val">SEC-4 (Validation &amp; External Empirical Grounding)</div></div>
+          </div>
+          <p><b>实证印证结论：</b>实证验证了模型核心发现：仅靠市政路灯全屏蔽与后半夜调光即可大幅削减路灯溢光，但若不协同治理私人商业照明，全城天顶亮度降幅仍受限于背景占比。</p>
+          <p><b>口径与单位换算说明：</b>图森实测总天顶辉光含私人商业照明背景（路灯约占总人工光源 18%–22%），折算回市政路灯可控口径后与模型 Q2 可控减排率 41.5% 直接可比。</p>
+          <div class="two-col">
+            <div class="sub-box"><h4>偏差归因（拒绝零偏差吹嘘）</h4><p>模型对私人商业外溢光采用静态背景项估计，而图森实测期间商业区仍有新建光源增长，导致全城总辉光净降幅低于纯路灯理论值。</p></div>
+            <div class="sub-box"><h4>可比性局限与风险提示</h4><p>图森属干旱晴空沙漠气候，气溶胶散射系数低于沿海潮湿城市，外推至高湿都市需重标定衰减指数 α。</p></div>
+          </div>
+          <div class="muted" style="margin-top:8px">出处标题：Barentine et al., Skyglow changes over Tucson, Arizona, resulting from a municipal LED street lighting conversion, JQSRT</div>
+        </div>
+        
+        <div class="case-card" style="border-left:5px solid #1F3B5C">
+          <div class="case-head">
+            <span class="cid" style="background:#1F3B5C">CASE-02</span>
+            <strong>Flagstaff, Arizona Dark-Sky Spectral Zoning Ordinance</strong>
+            <span class="pill" style="background:#E6EEF4;color:#1F3B5C">L2 · 量级与方向印证</span>
+            <span class="pill">权威研究机构/市政白皮书 · 2020</span>
+            <span class="pill">cite_key: <code>flagstaff_code2020</code></span>
+            <span class="pill chart-pill">建议入 S7b 对照图</span>
+            <a class="src-link" href="https://www.flagstaffdarkskies.org/" target="_blank" rel="noopener">核验原始出处 ↗</a>
+          </div>
+          <div class="compare-strip">
+            <div><span class="lbl">模型输出（<code>Q1.risk_index_protected</code>）</span><div class="val">保护区边界风险指数 0.19（显著低于无光谱管制基准 0.44）</div></div>
+            <div><span class="lbl">现实公开实测</span><div class="val">邻近天文台保持 Bortle 2–3 级暗夜，蓝光波段散射比同规模常规城市低约 55%</div></div>
+            <div><span class="lbl">相对偏差</span><div class="val">方向与降幅量级一致（模型预测蓝光加权风险降 56.8%）</div></div>
+            <div><span class="lbl">拟写入大纲章节</span><div class="val">SEC-4 (Validation &amp; Policy Deployment)</div></div>
+          </div>
+          <p><b>实证印证结论：</b>从现实分区立法层面印证了模型 Q3 提出的“按距保护区距离实施分级光谱阈值”具备高落地可行性且不损害基本夜间通行安全。</p>
+          <p><b>口径与单位换算说明：</b>将弗拉格斯塔夫分三区流明上限与琥珀色温限制映射为模型中光谱权重 w(λ) 下调场景，对比无管制同人口规模城市。</p>
+          <div class="two-col">
+            <div class="sub-box"><h4>偏差归因（拒绝零偏差吹嘘）</h4><p>弗拉格斯塔夫拥有长达数十年的公众暗夜保护共识与严格执法配套，合规率接近 100%，高于普通城市初期推行预期。</p></div>
+            <div class="sub-box"><h4>可比性局限与风险提示</h4><p>样本城市体量偏小（约 7.5 万人），直接迁移至千万级超大都市核心商业区需增加过渡缓冲带。</p></div>
+          </div>
+          <div class="muted" style="margin-top:8px">出处标题：City of Flagstaff Outdoor Lighting Code &amp; Flagstaff Dark Skies Coalition Monitoring Summary</div>
+        </div>
+        
+        <div class="case-card" style="border-left:5px solid #8F6E5D">
+          <div class="case-head">
+            <span class="cid" style="background:#8F6E5D">CASE-03</span>
+            <strong>Milan 2015 White-LED Streetlight Conversion (Rebound Counterexample)</strong>
+            <span class="pill" style="background:#F5ECE6;color:#8F6E5D">L1 · 偏差/边界对照例</span>
+            <span class="pill">同行评审期刊论文 · 2017</span>
+            <span class="pill">cite_key: <code>kyba2017</code></span>
+            
+            <a class="src-link" href="https://doi.org/10.1126/sciadv.1701528" target="_blank" rel="noopener">核验原始出处 ↗</a>
+          </div>
+          <div class="compare-strip">
+            <div><span class="lbl">模型输出（<code>validation.baseline_gain_pct</code>）</span><div class="val">纯能耗导向 LED 替换在静态假设下预测能耗降 30%，但蓝光生态风险反向上升</div></div>
+            <div><span class="lbl">现实公开实测</span><div class="val">VIIRS 未检出明显降亮且人眼/生物节律蓝光散射显著反弹（+20% 以上）</div></div>
+            <div><span class="lbl">相对偏差</span><div class="val">暴露纯亮度口径失效（反例印证模型光谱加权必要性）</div></div>
+            <div><span class="lbl">拟写入大纲章节</span><div class="val">SEC-4 (Model Weaknesses &amp; Operating Limits)</div></div>
+          </div>
+          <p><b>实证印证结论：</b>以真实反弹案例证伪“盲目换节能 LED 就能减光污染”的直觉陷阱，并揭示单靠 VIIRS 波段观测的传感器盲区（直接支撑 Model Weaknesses）。</p>
+          <p><b>口径与单位换算说明：</b>VIIRS DNB 传感器对 450 nm 蓝光峰不敏感，导致卫星读数低估高色温白光 LED 的真实生态冲击，与模型引入 w(λ) 修正的动机完全吻合。</p>
+          <div class="two-col">
+            <div class="sub-box"><h4>偏差归因（拒绝零偏差吹嘘）</h4><p>若模型仅使用 VIIRS 宽波段辐射值而不叠加色温代理，会严重低估 4000K 白光 LED 造成的生态反弹——该偏差直接归因于假设 A2（卫星代理与生态节律光谱响应等价性）。</p></div>
+            <div class="sub-box"><h4>可比性局限与风险提示</h4><p>该案例同时叠加了欧洲能源补贴导致的照明时长反弹效应（Jevons 悖论），本模型静态框架未显式内生化反弹需求。</p></div>
+          </div>
+          <div class="muted" style="margin-top:8px">出处标题：Kyba et al., Artificially lit surface of Earth at night increasing in radiance and extent, Science Advances</div>
+        </div>
+        
+  </section>
+
+  <section class="card decision-card">
+    <h2>三、人工筛选与采纳决策回传台</h2>
+    <div id="casePickList"></div>
+    <div style="margin-top:12px">
+      <label style="font-size:13.5px;font-weight:700">补充审核意见（例如：要求补搜某地区案例、核实某口径、或跳过现实案例直进大纲）：</label>
+      <textarea id="caseNotes" rows="3" placeholder="例如：采纳 CASE-01 与 CASE-02 进正文并配对照图，CASE-03 放进 Model Weaknesses 讨论……" oninput="renderDecision()"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="copyDecision()">📋 一键复制案例采纳决策给 Agent</button>
+      <button class="btn-secondary" onclick="downloadJson()">⬇ 导出 empirical_decision.json</button>
+      <span class="toast" id="toastMsg"></span>
+    </div>
+    <pre class="out-preview" id="decisionPreview"></pre>
+  </section>
+</div>
+
+<script>
+const CFG = {"cases": [{"case_id": "CASE-01", "case_name": "Tucson, Arizona LED Shielding & Dimming Retrofit", "alignment_level": "L3_quantitative_calibration", "recommended_usage": "main_text_and_chart"}, {"case_id": "CASE-02", "case_name": "Flagstaff, Arizona Dark-Sky Spectral Zoning Ordinance", "alignment_level": "L2_order_and_direction", "recommended_usage": "main_text_and_chart"}, {"case_id": "CASE-03", "case_name": "Milan 2015 White-LED Streetlight Conversion (Rebound Counterexample)", "alignment_level": "L1_boundary_counterexample", "recommended_usage": "discussion_weakness"}]};
+
+function init() {
+  const box = document.getElementById('casePickList');
+  CFG.cases.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'pick-row';
+    const defVal = c.recommended_usage || 'main_text_table';
+    row.innerHTML = `
+      <strong>${c.case_id}</strong>
+      <div><div>${c.case_name}</div><div class="muted">${c.alignment_level}</div></div>
+      <select class="case-act" data-cid="${c.case_id}" onchange="renderDecision()">
+        <option value="main_text_and_chart" ${defVal === 'main_text_and_chart' ? 'selected' : ''}>✅ 采纳进正文 + 建议配 S7b 对照图</option>
+        <option value="main_text_table" ${defVal === 'main_text_table' ? 'selected' : ''}>✅ 采纳进正文对比表/文字</option>
+        <option value="discussion_weakness" ${defVal === 'discussion_weakness' ? 'selected' : ''}>📌 仅用于局限/边界反例讨论</option>
+        <option value="drop">✖ 剔除（不写入论文）</option>
+      </select>`;
+    box.appendChild(row);
+  });
+  renderDecision();
+}
+
+function buildDecision() {
+  const actions = {};
+  const approved = [];
+  document.querySelectorAll('.case-act').forEach(s => {
+    actions[s.dataset.cid] = s.value;
+    if (s.value !== 'drop') approved.push(s.dataset.cid);
+  });
+  return {
+    gate: "S6b_empirical_cases_approval",
+    status: approved.length ? "confirmed" : "waived",
+    approved_cases: approved,
+    case_actions: actions,
+    notes: document.getElementById('caseNotes').value.trim()
+  };
+}
+
+function renderDecision() {
+  const d = buildDecision();
+  const lines = ["[S6b_EMPIRICAL_CASES_DECISION]"];
+  if (d.approved_cases.length) {
+    lines.push("决定：确认采纳以下现实案例进入 S7a 论文大纲与最终论文：" + d.approved_cases.join(", "));
+    lines.push("使用方式：" + Object.entries(d.case_actions).map(([k, v]) => `${k}=${v}`).join("；"));
+  } else {
+    lines.push("决定：全部剔除（WAIVE S6b 现实案例，直接进入 S7a 论文大纲）");
+  }
+  if (d.notes) lines.push("审阅意见：" + d.notes);
+  lines.push("请据此更新 work/run_manifest.yaml（S6b_empirical_cases_approval），将采纳案例同步入 results.json 与 references.csv，并进入 S7a 论文大纲。");
+  document.getElementById('decisionPreview').textContent = lines.join("\n");
+}
+
+function copyDecision() {
+  const txt = document.getElementById('decisionPreview').textContent;
+  const toast = document.getElementById('toastMsg');
+  const ok = () => { toast.textContent = "已复制决策，粘贴回复 Agent 即可！"; setTimeout(() => toast.textContent = "", 3200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(ok).catch(() => { fallbackCopy(txt); ok(); });
+  } else { fallbackCopy(txt); ok(); }
+}
+
+function fallbackCopy(txt) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+}
+
+function downloadJson() {
+  const blob = new Blob([JSON.stringify(buildDecision(), null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = "empirical_decision.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+init();
+</script>
+</body>
+</html>

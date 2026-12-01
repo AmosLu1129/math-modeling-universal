@@ -20,16 +20,16 @@ FEATURES = ["Mn", "Co", "Ge", "Fe", "Cd", "Sn", "In", "Pb", "Ga", "Sb", "Ag", "C
 CLASSES = ["MVT", "SEDEX", "VMS", "epithermal", "skarn"]
 
 CLASS_COLORS = {
-    "MVT": "#ee8f9b",
-    "SEDEX": "#f2b79e",
-    "VMS": "#efcf86",
-    "epithermal": "#bfd0c8",
-    "skarn": "#baddea",
+    "MVT": "#1F3B5C",
+    "SEDEX": "#3D6285",
+    "VMS": "#678AA8",
+    "epithermal": "#96B1C7",
+    "skarn": "#C4D4E2",
 }
 
 FEATURE_CMAP = LinearSegmentedColormap.from_list(
     "feature_value",
-    ["#2166ac", "#1fa8c9", "#77d7c8", "#fff3a5", "#fdae61", "#d73027"],
+    ["#1F3B5C", "#678AA8", "#C4D4E2", "#F4F6F8", "#C9B6AA", "#8F6E5D"],
 )
 
 

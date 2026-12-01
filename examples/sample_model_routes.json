@@ -1,0 +1,395 @@
+{
+  "meta": {
+    "problem_title": "MCM Problem E (Sample): Urban Light Pollution Intervention Strategy",
+    "competition": "MCM/ICM",
+    "mode": "o_award",
+    "problem_openness": "open",
+    "time_budget_hours": 72,
+    "core_contradiction": "夜间照明同时提供治安/商业收益与生态光污染代价，最优干预并非一刀切降亮度，而是按空间—光谱—时段错配精准削减无效溢光。",
+    "data_summary": "无官方附件；已接入 VIIRS 夜间灯光遥感公开均值 + 城市土地利用分区代理参数 + 生态节律敏感光谱文献阈值。",
+    "sub_questions": [
+      {
+        "id": "Q1",
+        "title": "光污染风险测度指标",
+        "expected_deliverable": "可跨四类区域比较的连续风险指数 + 空间热力示意",
+        "problem_tag": "评价分类"
+      },
+      {
+        "id": "Q2",
+        "title": "三项干预政策设计",
+        "expected_deliverable": "具体可落地的政策组合与量化减排/成本权衡",
+        "problem_tag": "优化-多目标"
+      },
+      {
+        "id": "Q3",
+        "title": "多场景落地与政策备忘录",
+        "expected_deliverable": "面向市政规划署的非技术执行流程图与阈值速查表",
+        "problem_tag": "机理/决策"
+      }
+    ]
+  },
+  "award_benchmarks": [
+    {
+      "year_problem": "2023 ICM Problem E (Light Pollution)",
+      "award_level": "O-Award / COMAP Commentary",
+      "evidence_type": "paradigm_synthesis",
+      "source_url": "",
+      "winning_hook": "跳出纯 AHP/熵权静态打分，把天空辉光传播（Rayleigh/Mie 衰减）与生态节律光谱加权耦合进可证伪的物理—社会指标。",
+      "judge_pitfalls": "评委明确指出大量 M/H 论文只做 10+ 指标 AHP 堆砌、政策停留在口号层且缺乏成本—治安副作用权衡。",
+      "transfer_to_current": "借鉴“物理传播内核 + 多目标成本约束 + 分区差异化触发阈值”，避免纯主观打分模板。"
+    }
+  ],
+  "literature_synthesis": [
+    {
+      "cite_key": "falchi2016",
+      "core_method": "人工夜空亮度全球遥感辐射传输图谱",
+      "used_in_routes": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "adaptation": "提取距光源距离衰减幂律与光谱权重作为空间风险核",
+      "rejected_reason": ""
+    },
+    {
+      "cite_key": "kyba2017",
+      "core_method": "VIIRS 夜间灯光长期增长趋势统计",
+      "used_in_routes": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "adaptation": "提供四类典型城市/郊区/保护区基准亮度量级锚点",
+      "rejected_reason": ""
+    }
+  ],
+  "routes": [
+    {
+      "id": "R1",
+      "name": "熵权—TOPSIS + 线性规划保底路线",
+      "tier": "conservative",
+      "tagline": "经典可解释统计评价搭配预算约束线性规划，零收敛风险。",
+      "recommended": false,
+      "paradigm_tags": [
+        "entropy-TOPSIS",
+        "linear-programming",
+        "static-scoring"
+      ],
+      "innovation_score": 2.0,
+      "stability_score": 4.8,
+      "estimated_hours": "6-8",
+      "o_award_hook": "逻辑极其清晰、易复核，但与常规参赛队高度重合。",
+      "collision_risk": "high",
+      "data_dependency": "仅需四类区域宏观统计表（公开数据齐备）",
+      "observable_proxy": "VIIRS 辐射亮度 + 人口密度 + 路灯能耗",
+      "falsification_test": "与单指标亮度排序做 Spearman 秩相关对比，并用 ±20% 权重扰动检验排序稳定性。",
+      "fallback_plan": "本身即为最简保底路线，若某指标缺失可直接退化为加权 z-score 排序。",
+      "rationality_audit": {
+        "deliverable_fit": {
+          "score": 4,
+          "status": "PASS",
+          "rationale": "完整覆盖三问指标与预算分配表，但空间异质性呈现较弱。"
+        },
+        "data_identifiability": {
+          "score": 5,
+          "status": "PASS",
+          "rationale": "全部输入可直接从公开年鉴与 VIIRS 均值获取。"
+        },
+        "first_principles": {
+          "score": 3,
+          "status": "WARN",
+          "rationale": "统计加权未显式体现光传播平方反比与光谱非线性效应。"
+        },
+        "solver_stability": {
+          "score": 5,
+          "status": "PASS",
+          "rationale": "LP 凸问题毫秒级求得全局精确解。"
+        },
+        "falsifiability": {
+          "score": 4,
+          "status": "PASS",
+          "rationale": "可做权重灵敏度与留一区域排序检验。"
+        },
+        "differentiation": {
+          "score": 2,
+          "status": "RISK",
+          "rationale": "美赛 E 题最高频撞车套路，较难突破 F/O 门槛。"
+        }
+      },
+      "sub_question_plan": [
+        {
+          "qid": "Q1",
+          "baseline": "单变量辐射亮度排序",
+          "main_model": "熵权—TOPSIS 综合光污染指数",
+          "signature_upgrade": "无（保持极简）",
+          "key_equations_html": "LPI_i = D_i^- / (D_i^+ + D_i^-)",
+          "outputs": "四类区域得分表与雷达图"
+        },
+        {
+          "qid": "Q2",
+          "baseline": "等比例削减亮度",
+          "main_model": "预算约束线性规划（LP）",
+          "signature_upgrade": "灵敏度影子价格排序",
+          "key_equations_html": "min Σ c_k x_k  s.t. Σ ΔL_k x_k ≥ L_target",
+          "outputs": "最优政策配比表"
+        },
+        {
+          "qid": "Q3",
+          "baseline": "定性建议列表",
+          "main_model": "分级阈值政策矩阵",
+          "signature_upgrade": "市政预算分层清单",
+          "key_equations_html": "",
+          "outputs": "1 页政策备忘录"
+        }
+      ],
+      "coupling_edges": [
+        {
+          "from": "Q1",
+          "to": "Q2",
+          "label": "风险权重输入"
+        },
+        {
+          "from": "Q2",
+          "to": "Q3",
+          "label": "预算配额映射"
+        }
+      ],
+      "literature_refs": [
+        "kyba2017"
+      ],
+      "judge_critiques": [
+        {
+          "weakness": "评委易批评缺乏物理传播机理、纯统计套壳。",
+          "defense": "在敏感性分析中明确披露线性假设局限，作为对照基线使用。"
+        },
+        {
+          "weakness": "未量化削减照明对夜间治安/商业的负外部性。",
+          "defense": "在 LP 约束中加入最低安全照度下界 C_safe。"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "name": "辐射衰减物理核 + ε-约束多目标平衡路线",
+      "tier": "balanced",
+      "tagline": "以物理散射衰减和光谱加权替代纯统计打分，用 ε-约束产出成本—生态—治安 Pareto 前沿。",
+      "recommended": true,
+      "paradigm_tags": [
+        "radiative-decay-kernel",
+        "epsilon-constraint-MO",
+        "pareto-knee"
+      ],
+      "innovation_score": 3.8,
+      "stability_score": 4.3,
+      "estimated_hours": "10-14",
+      "o_award_hook": "机理直观、因果闭环强：Q1 物理风险核直接驱动 Q2 干预仿真，产出可核验的 Pareto 膝点与市政阈值速查表。",
+      "collision_risk": "low",
+      "data_dependency": "VIIRS 亮度均值 + 经典大气散射衰减系数 + 路灯改造成本区间（文献可查）",
+      "observable_proxy": "VIIRS 空间梯度 + 蓝光比例（CCT 色温代理）",
+      "falsification_test": "将物理核退化为无距离衰减/无光谱加权基线，对比跨四类典型区域（保护区→市中心）区分度与实测夜空星等一致率。",
+      "fallback_plan": "若 2D 网格积分耗时过高，降阶为 4 典型环带解析积分，保持 ε-约束凸结构不变。",
+      "rationality_audit": {
+        "deliverable_fit": {
+          "score": 5,
+          "status": "PASS",
+          "rationale": "天然输出空间风险图、Pareto 政策前沿与可操作市政阈值表。"
+        },
+        "data_identifiability": {
+          "score": 4,
+          "status": "PASS",
+          "rationale": "衰减指数与色温权重有明确文献区间，且可做 ±20% 扫参。"
+        },
+        "first_principles": {
+          "score": 5,
+          "status": "PASS",
+          "rationale": "满足辐射能量守恒与空间衰减单调性，无代数抵消。"
+        },
+        "solver_stability": {
+          "score": 4,
+          "status": "PASS",
+          "rationale": "ε-约束将多目标拆成确定性子问题，求解可复现。"
+        },
+        "falsifiability": {
+          "score": 5,
+          "status": "PASS",
+          "rationale": "可对标 Falchi 全球夜空星等分层做外部一致性检验。"
+        },
+        "differentiation": {
+          "score": 4,
+          "status": "PASS",
+          "rationale": "兼具物理穿透力与政策实操感，贴近往届 O 奖审美。"
+        }
+      },
+      "sub_question_plan": [
+        {
+          "qid": "Q1",
+          "baseline": "区域均值亮度",
+          "main_model": "空间辐射衰减 × 生态光谱加权风险场",
+          "signature_upgrade": "溢出跨界污染矩阵（城→郊）",
+          "key_equations_html": "R(x) = Σ_j w(λ_j) I_j (1 + d_j/d_0)^{-α}",
+          "outputs": "四类区域风险场剖面图 + 贡献分解"
+        },
+        {
+          "qid": "Q2",
+          "baseline": "单目标最小成本改造",
+          "main_model": "ε-约束三目标政策优化（生态/成本/治安）",
+          "signature_upgrade": "归一化 Pareto 膝点 + 政策协同效应",
+          "key_equations_html": "min Z_cost  s.t. Z_eco ≤ ε_1, Z_safety ≥ ε_2",
+          "outputs": "3D/2D Pareto 前沿与推荐方案表"
+        },
+        {
+          "qid": "Q3",
+          "baseline": "统一政策模板",
+          "main_model": "按亮度—生态敏感度分区的触发阈值决策树",
+          "signature_upgrade": "独立无公式市政操作速查表",
+          "key_equations_html": "",
+          "outputs": "市政规划署决策流程图"
+        }
+      ],
+      "coupling_edges": [
+        {
+          "from": "Q1",
+          "to": "Q2",
+          "label": "物理风险核直连目标函数"
+        },
+        {
+          "from": "Q2",
+          "to": "Q3",
+          "label": "Pareto 膝点提炼分区阈值"
+        },
+        {
+          "from": "Q3",
+          "to": "Q1",
+          "label": "干预后风险场闭环复算"
+        }
+      ],
+      "literature_refs": [
+        "falchi2016",
+        "kyba2017"
+      ],
+      "judge_critiques": [
+        {
+          "weakness": "大气衰减指数 α 随湿度/气溶胶变化，单点取值易遭质疑。",
+          "defense": "在 S6 对 α ∈ [1.8, 2.8] 做全范围 Tornado 与相变边界扫描。"
+        },
+        {
+          "weakness": "治安效用函数缺乏直接犯罪率微观数据。",
+          "defense": "采用文献标定的边际照度饱和曲线（超过阈值收益递减），并在假设表标为工程估计接受压力测试。"
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "name": "演化博弈—ABM 时空动态干预路线（创新破局）",
+      "tier": "innovative",
+      "tagline": "把居民/商户/政府三方合规行为与夜间生态节律阈值相变耦合，揭示政策反弹与临界采纳率。",
+      "recommended": false,
+      "paradigm_tags": [
+        "evolutionary-game",
+        "agent-based-simulation",
+        "threshold-phase-transition"
+      ],
+      "innovation_score": 4.8,
+      "stability_score": 2.9,
+      "estimated_hours": "18-24",
+      "o_award_hook": "极强原创故事张力：发现“低补贴政策触发商户不合规反弹，唯有跨过临界采纳阈值 p* 才产生自维持减光”。",
+      "collision_risk": "low",
+      "data_dependency": "需合理设定三方博弈支付矩阵与合规成本代理（易受主观先验质疑）",
+      "observable_proxy": "商用电价补贴比 + 市政执法抽查率 + 社区投诉率代理行为倾向",
+      "falsification_test": "对比静态满合规假设与 ABM 动态合规轨迹，用 CRN 蒙特卡洛 20 种子分离噪声地板，检验临界补贴阈值 p* 的单调稳健性。",
+      "fallback_plan": "若 ABM 标定耗时超 8 小时或相图发散，立即降阶为连续复制子动力学 ODE（保留临界阈值 p* 核心洞见）。",
+      "rationality_audit": {
+        "deliverable_fit": {
+          "score": 4,
+          "status": "PASS",
+          "rationale": "能回答长期政策演化与反弹风险，但需额外收束静态指标部分。"
+        },
+        "data_identifiability": {
+          "score": 2,
+          "status": "RISK",
+          "rationale": "博弈支付参数无法直接由题面观测，强依赖代理标定与全量压力测试。"
+        },
+        "first_principles": {
+          "score": 4,
+          "status": "PASS",
+          "rationale": "演化稳定策略（ESS）与相变阈值数理严谨。"
+        },
+        "solver_stability": {
+          "score": 3,
+          "status": "WARN",
+          "rationale": "ABM 随机仿真耗时较高，需固定种子与 CRN 控制方差。"
+        },
+        "falsifiability": {
+          "score": 4,
+          "status": "PASS",
+          "rationale": "可通过复制子 ODE 解析平衡点交叉验证 ABM 仿真相图。"
+        },
+        "differentiation": {
+          "score": 5,
+          "status": "PASS",
+          "rationale": "极低撞车率，属于典型 O 奖高辨识度机制建模。"
+        }
+      },
+      "sub_question_plan": [
+        {
+          "qid": "Q1",
+          "baseline": "静态亮度指数",
+          "main_model": "辐射衰减 + 生态临界阈值非线性风险指数",
+          "signature_upgrade": "生物节律 S 型相变响应曲线",
+          "key_equations_html": "Φ(I) = 1 / (1 + exp(-k(I - I_c)))",
+          "outputs": "非线性阈值相变曲线与风险图"
+        },
+        {
+          "qid": "Q2",
+          "baseline": "假设 100% 强制合规优化",
+          "main_model": "政府—商户—居民三方演化博弈 + ABM 仿真",
+          "signature_upgrade": "自维持减光临界补贴阈值 p*",
+          "key_equations_html": "dp/dt = p(1 - p)(U_comply - U_defect)",
+          "outputs": "演化相图 + 补贴—合规相变热图"
+        },
+        {
+          "qid": "Q3",
+          "baseline": "单次静态政策颁布",
+          "main_model": "分阶段动态激励路线图（启动补贴→退坡监管）",
+          "signature_upgrade": "防政策反弹的触发—退出实操手册",
+          "key_equations_html": "",
+          "outputs": "动态治理路线图与市政速查卡"
+        }
+      ],
+      "coupling_edges": [
+        {
+          "from": "Q1",
+          "to": "Q2",
+          "label": "生态阈值 Ic 界定政策目标"
+        },
+        {
+          "from": "Q2",
+          "to": "Q3",
+          "label": "ESS 临界点指导分期退坡"
+        }
+      ],
+      "literature_refs": [
+        "falchi2016",
+        "kyba2017"
+      ],
+      "judge_critiques": [
+        {
+          "weakness": "支付矩阵参数缺乏真实问卷/微观实验标定，易被质疑“编参数”。",
+          "defense": "将支付比无量纲化为 2 个可观测经济比值（补贴覆盖率、罚金/改造成本比），并做完整 2D 相图扫参。"
+        },
+        {
+          "weakness": "ABM 仿真结果是否依赖网格尺寸与随机种子？",
+          "defense": "与连续复制子 ODE 解析平衡点对账，并报告 20 种子均值±噪声地板。"
+        }
+      ]
+    }
+  ],
+  "agent_recommendation": {
+    "default_route_id": "R2",
+    "summary": "推荐以 R2（物理衰减核 + ε-约束多目标）为主干保证 100% 稳健落地；若希望进一步拉高 O 奖区分度，建议在下方选择「按小问混搭」：Q1–Q2 采用 R2，Q3 叠加 R3 的「复制子动力学临界补贴退坡阈值」（降阶 ODE 版，耗时仅 +2h）。",
+    "open_questions": [
+      "你的目标更偏向“稳 F 冲 O（选 R2）”还是“强区分冲 O（R2+R3 混搭）”？",
+      "Q2 的治安约束是作为硬下界（不低于基准照度）还是作为第三个优化目标入前沿？"
+    ]
+  }
+}

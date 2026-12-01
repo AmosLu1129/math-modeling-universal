@@ -23,12 +23,12 @@ class TaylorPoint:
 
 
 MODELS = [
-    ("XGBoost", "#f2a51a"),
-    ("ANN", "#d7191c"),
-    ("GPR", "#2222a0"),
-    ("NGBoost(normal)", "#36a852"),
-    ("NGBoost(Log-normal)", "#0b6b20"),
-    ("Observed", "#000000"),
+    ("XGBoost", "#1F3B5C"),
+    ("ANN", "#3D6285"),
+    ("GPR", "#678AA8"),
+    ("NGBoost(normal)", "#96B1C7"),
+    ("NGBoost(Log-normal)", "#8F6E5D"),
+    ("Observed", "#232830"),
 ]
 
 PANELS: dict[str, list[TaylorPoint]] = {

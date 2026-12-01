@@ -7,8 +7,11 @@ project:
 decisions:
   template: {value: null, status: pending, source: user}
   engine: {value: latex, status: defaulted, source: workflow}
-  figure_style: {value: competition, status: defaulted, source: workflow}  # competition | morandi_journal | morandi_cool | morandi_pastel (o_award 默认 morandi_journal)
-  mechanism_route: {value: svg, status: defaulted, source: workflow}
+  model_route: {value: null, status: pending, source: user}  # S4a 审定锁定的建模路线（如 R2 或 HYBRID(Q1=R2,Q2=R2,Q3=R3)）
+  p1_policy: {value: review_p1, status: defaulted, source: workflow}  # review_p1 | auto_after_p1_gate
+  empirical_cases: {value: null, status: pending, source: user}  # S6b 审定采纳的现实相似案例编号列表（如 CASE-01,CASE-02）或 waived/N/A
+  figure_style: {value: mono_slate, status: defaulted, source: workflow}  # mono_slate(默认主力) | mono_sage | mono_indigo | mono_sand | morandi_journal
+  mechanism_route: {value: nano_banana_overlay, status: defaulted, source: workflow}  # nano_banana_overlay | pure_html_svg | svg
   # 出图技术通路（v3.5.0 新增）。各项均为 DEFAULTABLE：未指定时按下述默认值执行并记 defaulted，
   # 依赖阶段启动前用户仍可覆盖为 confirmed。取值与影响面见 math-figures「风格与技术通路」。
   # 换了通路不能换掉验证：engine 为 svg/drawio/pptx/ai-base 时该图必须过 svg_audit.py。

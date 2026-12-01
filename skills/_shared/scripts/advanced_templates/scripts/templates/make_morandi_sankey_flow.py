@@ -57,26 +57,26 @@ def default_payload() -> dict:
             {
                 "header": "Operating Demand",
                 "nodes": [
-                    {"id": "disp", "label": "Display & Backlight", "color": "#4E6E8E"},
-                    {"id": "soc", "label": "SoC Compute", "color": "#D9A462"},
-                    {"id": "rf", "label": "5G / Radio Front-End", "color": "#C86D5B"},
-                    {"id": "bg", "label": "Background Daemons", "color": "#8E7A9E"},
+                    {"id": "disp", "label": "Display & Backlight", "color": "#1F3B5C"},
+                    {"id": "soc", "label": "SoC Compute", "color": "#3D6285"},
+                    {"id": "rf", "label": "5G / Radio Front-End", "color": "#678AA8"},
+                    {"id": "bg", "label": "Background Daemons", "color": "#96B1C7"},
                 ],
             },
             {
                 "header": "Coupled Subsystems",
                 "nodes": [
-                    {"id": "active", "label": "Active Pipeline", "color": "#4E6E8E"},
-                    {"id": "thermal", "label": "Thermal Throttling", "color": "#C86D5B"},
-                    {"id": "idle", "label": "Scheduled Sleep", "color": "#6D9A87"},
+                    {"id": "active", "label": "Active Pipeline", "color": "#1F3B5C"},
+                    {"id": "thermal", "label": "Thermal Throttling", "color": "#8F6E5D"},
+                    {"id": "idle", "label": "Scheduled Sleep", "color": "#678AA8"},
                 ],
             },
             {
                 "header": "Final Outcome",
                 "nodes": [
-                    {"id": "saved", "label": "Useful Work Saved", "color": "#6D9A87"},
-                    {"id": "joule", "label": "Joule Dissipation", "color": "#C86D5B"},
-                    {"id": "reserve", "label": "Margin Reserve", "color": "#9BA4AE"},
+                    {"id": "saved", "label": "Useful Work Saved", "color": "#3D6285"},
+                    {"id": "joule", "label": "Joule Dissipation", "color": "#8F6E5D"},
+                    {"id": "reserve", "label": "Margin Reserve", "color": "#96B1C7"},
                 ],
             },
         ],
@@ -106,7 +106,7 @@ def make_figure(output_stem: Path, cfg: dict | None = None) -> None:
 
     ps = _try_import_plot_style()
     if ps is not None:
-        ps.apply("morandi_journal")
+        ps.apply(os.environ.get("MATHFIG_THEME", "mono_slate"))
     else:
         mpl.rcParams.update(
             {

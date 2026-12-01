@@ -638,6 +638,26 @@ def self_test() -> int:
     cases.append(("自然英文无八股标题项目应 0 FAIL 0 WARN",
                   code == 0 and "0 WARN / 0 FAIL" in out, out.strip()[-160:]))
 
+    # S4a 方案总览联动校验：存在 model_routes.json 缺 HTML / 未声明锁定路线 / manifest pending 均应拦截；补齐后放行
+    s4a_case = build("s4a_check", {
+        "model_routes.json": '{"meta": {}, "routes": []}',
+        "model_doc.md": en_doc,
+        "run_manifest.yaml": "approvals:\n  - id: S4a_route_selection\n    stage: S4_model_design\n    class: BLOCKING\n    status: pending\n",
+    })
+    code, out = run(s4a_case, "--phase", "p1")
+    cases.append(("S4a 未生成 HTML、未声明锁定路线且审批 pending 应拦截",
+                  code == 1 and "model_overview.html" in out and "已锁定路线" in out and "S4a_route_selection" in out,
+                  out.strip()[-180:]))
+    s4a_case.joinpath("model_overview.html").write_text("<html>ok</html>", encoding="utf8")
+    s4a_case.joinpath("model_doc.md").write_text("# Model\n- **Locked Route**: R2\n\n" + en_doc, encoding="utf8")
+    s4a_case.joinpath("run_manifest.yaml").write_text(
+        "approvals:\n  - id: S4a_route_selection\n    stage: S4_model_design\n    class: BLOCKING\n    status: confirmed\n",
+        encoding="utf8",
+    )
+    code, out = run(s4a_case, "--phase", "p1", "--require-overview")
+    cases.append(("S4a 审核通过且补齐 HTML 与锁定路线声明后应放行",
+                  code == 0, out.strip()[-160:]))
+
     print(f"self-test fixtures: {root}")
     bad_n = 0
     for name, ok, detail in cases:
@@ -654,6 +674,7 @@ def main() -> int:
     ap.add_argument("--work", default="work/", help="项目 work/ 目录")
     ap.add_argument("--phase", default="all", choices=["p1", "p3", "all"])
     ap.add_argument("--min-front", type=int, default=5, help="Pareto 前沿最少点数")
+    ap.add_argument("--require-overview", action="store_true", help="强制要求存在 S4a 方案总览（model_routes.json + model_overview.html）")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args()
 
@@ -674,6 +695,24 @@ def main() -> int:
             print(f"[WARN] results.json 解析失败：{e}")
     checker_md = read(work / "constraint_check.md")
     g = Gate()
+
+    # ---- S4a 方案总览与路线锁定门禁 ----
+    routes_json = work / "model_routes.json"
+    overview_html = work / "model_overview.html"
+    manifest_txt = read(work / "run_manifest.yaml")
+    if re.search(r"id:\s*S4a_route_selection\b[\s\S]{0,200}?status:\s*pending\b", manifest_txt):
+        g.fail("S4a_route_selection", "run_manifest.yaml 中 S4a 路线审核仍为 pending（WAITING_HUMAN），禁止跳过人工审核进入 S4b/S5")
+    if args.require_overview and not routes_json.exists():
+        g.fail("S4a/model_routes.json", "已启用 --require-overview 但缺少 work/model_routes.json（需先执行 S4a 方案发散）")
+    if routes_json.exists():
+        if not overview_html.exists():
+            g.fail("S4a/model_overview.html", "存在 model_routes.json 但缺 work/model_overview.html（需运行 build_model_overview.py 生成供用户审阅）")
+        else:
+            g.ok("S4a/model_overview.html", "方案总览 HTML 已生成")
+        if not has(r"(?:已锁定路线|选定路线|采纳路线|Selected\s+Route|Locked\s+Route|Route\s+Selection)\s*\*{0,2}\s*[:：]|HYBRID\s*\(", doc):
+            g.fail("S4a/model_doc.md", "已产出 S4a 路线总览，但 model_doc.md 未显式声明「已锁定路线：R?/HYBRID(...)」")
+        else:
+            g.ok("S4a/model_doc.md", "已显式声明所采纳的 S4a 路线")
 
     secs = split_sections(doc)
     if not secs:

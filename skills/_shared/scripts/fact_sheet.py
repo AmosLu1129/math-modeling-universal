@@ -48,6 +48,7 @@ def fmt(value: float) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description="results.json -> 数字事实表")
     ap.add_argument("--results", required=True)
+    ap.add_argument("--empirical", default="", help="可选：S6b 审定下游 empirical_benchmarks.json（未传时自动探测同目录文件）")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -56,6 +57,15 @@ def main() -> int:
         print(f"[错误] results 文件不存在: {results_path}")
         return 2
     results = json.loads(results_path.read_text(encoding="utf-8"))
+
+    emp_path = Path(args.empirical) if args.empirical else (results_path.parent / "empirical_benchmarks.json")
+    if emp_path.is_file():
+        try:
+            emp_data = json.loads(emp_path.read_text(encoding="utf-8"))
+            if isinstance(emp_data, dict) and emp_data.get("status") != "waived" and emp_data.get("approved_cases"):
+                results["empirical_benchmarks"] = emp_data["approved_cases"]
+        except Exception:  # noqa: BLE001
+            pass
 
     # 按顶层分组
     groups: dict[str, list[tuple[str, float]]] = {}

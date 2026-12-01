@@ -157,9 +157,9 @@ def draw_lower_corr(ax: plt.Axes, corr: np.ndarray) -> None:
             if abs(corr[row, col]) < 0.10:
                 ax.plot(col, row, marker="s", ms=1.4, color="#333333", alpha=0.75)
 
-    draw_group_bracket(ax, start=-0.35, end=4.65, x=13.15, color="#2f7e91", label="Substrate")
-    draw_group_bracket(ax, start=4.75, end=7.65, x=13.65, color="#c7474d", label="Biomass")
-    draw_group_bracket(ax, start=7.75, end=12.35, x=14.60, color="#3f9d54", label="Operation")
+    draw_group_bracket(ax, start=-0.35, end=4.65, x=13.15, color="#1F3B5C", label="Substrate")
+    draw_group_bracket(ax, start=4.75, end=7.65, x=13.65, color="#3D6285", label="Biomass")
+    draw_group_bracket(ax, start=7.75, end=12.35, x=14.60, color="#678AA8", label="Operation")
 
 
 def draw_group_bracket(ax: plt.Axes, start: float, end: float, x: float, color: str, label: str) -> None:
@@ -174,8 +174,8 @@ def draw_split_violin(
     train: np.ndarray,
     test: np.ndarray,
     spec: FeatureSpec,
-    train_color: str = "#2f7fa7",
-    test_color: str = "#b4162d",
+    train_color: str = "#1F3B5C",
+    test_color: str = "#8F6E5D",
 ) -> None:
     train_plot = np.log10(train) if spec.log_scale else train
     test_plot = np.log10(test) if spec.log_scale else test

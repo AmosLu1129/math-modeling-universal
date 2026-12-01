@@ -16,8 +16,8 @@ from matplotlib.patches import Patch
 
 
 PALETTE = {
-    "Versicolor": {"edge": "#c9253e", "fill": "#ee7f8d"},
-    "Virginica": {"edge": "#145f86", "fill": "#6f9fba"},
+    "Versicolor": {"edge": "#678AA8", "fill": "#C4D4E2"},
+    "Virginica": {"edge": "#1F3B5C", "fill": "#678AA8"},
 }
 
 
